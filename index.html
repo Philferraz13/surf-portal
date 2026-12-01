@@ -1,0 +1,216 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf · Consulta de risco</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#eceff5;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#0E2440;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:26px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px -28px rgba(15,39,66,.35);border:1px solid #e3e8f0}
+  .top{height:64px;background:linear-gradient(100deg,#1746D4 0%,#1F8FD8 56%,#22C3E6 100%);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+  .logo{color:#fff;font-weight:700;font-size:21px;letter-spacing:-.5px}
+  .tag{color:#dbe9fb;font-size:12.5px;margin-left:10px}
+  .co{display:flex;align-items:center;gap:11px;color:#cfe0fb;font-size:11px}
+  .co b{color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:7px}
+  .co .sair{color:#fff;cursor:pointer;font-size:12px;text-decoration:underline;opacity:.9}
+  .body{display:grid;grid-template-columns:186px 1fr}
+  .side{background:#F7F9FC;border-right:1px solid #eef1f6;padding:20px 14px;min-height:560px}
+  .ml{font-size:10px;color:#9aa4b3;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin:4px 8px 12px}
+  .nv{display:flex;align-items:center;gap:9px;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:500;color:#5a6676;cursor:pointer;margin-bottom:5px}
+  .nv:hover{background:#eef1f6}.nv.on{background:#eef4ff;border:1px solid #1746D4;color:#12245C;font-weight:600}
+  .main{padding:26px 30px;min-height:560px}
+  h1{font-size:21px;font-weight:700}.sub{font-size:12.5px;color:#8795ab;margin:3px 0 18px}
+  .tabs{display:inline-flex;background:#eef1f6;border-radius:12px;padding:4px;gap:3px;margin-bottom:18px}
+  .tab{font-size:13px;color:#5a6676;border:0;background:transparent;border-radius:9px;padding:9px 18px;cursor:pointer;font-weight:500}
+  .tab.on{color:#fff;background:#0E2440;font-weight:600}
+  .qbar{display:flex;gap:10px;margin-bottom:10px}
+  input{height:46px;border:1px solid #cdd5e1;border-radius:11px;padding:0 16px;font-size:15px;color:#0E2440;outline:none;width:100%}
+  input:focus{border-color:#1746D4;box-shadow:0 0 0 3px rgba(23,70,212,.1)}
+  .qbtn{height:46px;background:linear-gradient(100deg,#1746D4,#1F8FD8);color:#fff;border:0;border-radius:11px;padding:0 26px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .qbtn:disabled{opacity:.6;cursor:default}
+  .msg{font-size:13px;margin:8px 2px;min-height:16px}.msg.err{color:#b91c1c}.msg.ok{color:#2f6b47}
+  .verd{color:#fff;font-weight:700;font-size:17px;padding:10px 20px;border-radius:10px;display:inline-block}
+  .card{border:1px solid #eef1f6;border-radius:14px;padding:18px;margin-top:14px;display:none}
+  .r{display:flex;gap:10px;padding:8px 0;border-top:1px solid #f1f4f8;font-size:13px}.r:first-child{border-top:0}
+  .r .k{flex:1;color:#55606f}.r .v{color:#0E2440;text-align:right;font-weight:500}
+  .lgpd{font-size:11px;color:#9aa4b3;margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th{color:#9aa4b3;font-weight:600;text-align:left;padding:6px 0}td{padding:8px 0;border-top:1px solid #f1f4f8}
+  /* login */
+  .login{max-width:360px;margin:60px auto;padding:30px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 20px 50px -28px rgba(15,39,66,.3)}
+  .login h2{font-size:19px;margin-bottom:4px}.login p{font-size:12.5px;color:#8795ab;margin-bottom:18px}
+  .login input{margin-bottom:10px}
+  .brandbar{height:6px;background:linear-gradient(100deg,#1746D4,#22C3E6);border-radius:16px 16px 0 0;margin:-30px -30px 22px}
+  .foot{font-size:11px;color:#9aa4b3;text-align:center;padding:12px;background:#F7F9FC;border-top:1px solid #eef1f6}
+</style></head><body>
+
+<div id="loginView">
+  <div class="login"><div class="brandbar"></div>
+    <h2>surf · Consulta de risco</h2><p>Acesse com seu login.</p>
+    <input id="email" type="email" placeholder="e-mail" autocomplete="username">
+    <input id="senha" type="password" placeholder="senha" autocomplete="current-password">
+    <button class="qbtn" id="btnLogin" style="width:100%">Entrar</button>
+    <div class="msg err" id="loginMsg"></div>
+  </div>
+</div>
+
+<div id="appView" style="display:none"><div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center"><span class="logo">surf</span><span class="tag">Consulta de risco</span></div>
+    <div class="co"><span>powered by</span><b>ACANTO</b><span class="sair" id="btnSair">sair</span></div>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="ml">Menu</div>
+      <div class="nv on" data-view="consulta"><span>◎</span> Consulta</div>
+      <div class="nv" data-view="relatorio"><span>▦</span> Relatório</div>
+      <div class="ml" style="margin-top:18px">Conta</div>
+      <div style="font-size:12px;color:#55606f;padding:0 8px" id="clienteNome">—</div>
+    </div>
+    <div class="main">
+      <div id="viewConsulta">
+        <h1>Consulta de risco</h1><div class="sub">Dados Arkeyva · via Acanto</div>
+        <div class="tabs" id="tabs">
+          <button class="tab on" data-t="motorista">Pessoa · CPF</button>
+          <button class="tab" data-t="empresa">Empresa · CNPJ</button>
+          <button class="tab" data-t="biometria">Biometria · identidade</button>
+        </div>
+        <div id="formPad">
+          <div class="qbar">
+            <input id="doc" placeholder="Digite o CPF">
+            <input id="tel" placeholder="Telefone (biometria)" style="display:none;max-width:220px">
+            <button class="qbtn" id="btnConsultar">Consultar</button>
+          </div>
+          <div class="msg" id="consMsg"></div>
+        </div>
+        <div class="card" id="resCard"></div>
+      </div>
+      <div id="viewRelatorio" style="display:none">
+        <h1>Relatório de consultas</h1><div class="sub">Seu consumo no período — base da cobrança mensal.</div>
+        <div class="card" style="display:block" id="relCard">carregando…</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Surf · Consulta de risco · powered by Acanto · dados protegidos (LGPD)</div>
+</div></div>
+
+<script>
+const SUPABASE_URL = 'https://sfthziurnvvliygnwsel.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNmdGh6aXVybnZ2bGl5Z253c2VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NTk0MzMsImV4cCI6MjA5NjMzNTQzM30.uFm0NHYbu96SWm5CB6cBXaY1BSnMNv2mq9WB51SK4jQ';
+const API = 'https://acanto-slice2.onrender.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let TOKEN = null, tipo = 'motorista';
+
+const $ = (id) => document.getElementById(id);
+async function api(path, opts){ opts = opts||{}; opts.headers = Object.assign({'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'}, opts.headers||{});
+  const r = await fetch(API+path, opts); let j=null; try{ j=await r.json(); }catch{}; return { ok:r.ok, status:r.status, data:j }; }
+
+// ---- login ----
+$('btnLogin').addEventListener('click', entrar);
+$('senha').addEventListener('keydown', (e)=>{ if(e.key==='Enter') entrar(); });
+async function entrar(){
+  const email=$('email').value.trim(), senha=$('senha').value;
+  $('loginMsg').textContent='';
+  if(!email||!senha){ $('loginMsg').textContent='Informe e-mail e senha.'; return; }
+  $('btnLogin').disabled=true; $('btnLogin').textContent='Entrando…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
+  $('btnLogin').disabled=false; $('btnLogin').textContent='Entrar';
+  if(error){ $('loginMsg').textContent='Login inválido. Confira e-mail e senha.'; return; }
+  TOKEN = data.session.access_token;
+  await iniciar();
+}
+$('btnSair').addEventListener('click', async ()=>{ await sb.auth.signOut(); location.reload(); });
+
+async function iniciar(){
+  const me = await api('/api/cadastro/me');
+  if(!me.ok){ $('loginMsg').textContent='Acesso não autorizado nesta conta.'; return; }
+  $('clienteNome').textContent = me.data.cliente_nome || 'Surf';
+  $('loginView').style.display='none'; $('appView').style.display='block';
+}
+
+// restaura sessão se já logado
+sb.auth.getSession().then(({data})=>{ if(data.session){ TOKEN=data.session.access_token; iniciar(); } });
+
+// ---- navegação ----
+document.querySelectorAll('.nv').forEach(n=>n.addEventListener('click',()=>{
+  const v=n.getAttribute('data-view');
+  document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x===n));
+  $('viewConsulta').style.display = v==='consulta'?'block':'none';
+  $('viewRelatorio').style.display = v==='relatorio'?'block':'none';
+  if(v==='relatorio') carregarRelatorio();
+}));
+
+// ---- tabs ----
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  tipo=b.getAttribute('data-t');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  $('doc').placeholder = tipo==='empresa'?'Digite o CNPJ':'Digite o CPF';
+  $('tel').style.display = tipo==='biometria'?'block':'none';
+  $('doc').placeholder = tipo==='biometria'?'CPF do cliente':$('doc').placeholder;
+  $('doc').value=''; $('consMsg').textContent=''; $('resCard').style.display='none';
+}));
+
+// ---- consulta ----
+$('btnConsultar').addEventListener('click', consultar);
+async function consultar(){
+  const doc=$('doc').value.trim(); const tel=$('tel').value.trim();
+  $('consMsg').className='msg'; $('consMsg').textContent=''; $('resCard').style.display='none';
+  if(!doc){ $('consMsg').className='msg err'; $('consMsg').textContent='Informe o documento.'; return; }
+  $('btnConsultar').disabled=true; $('btnConsultar').textContent='Consultando…';
+  try{
+    if(tipo==='biometria'){
+      const r = await api('/api/cadastro/biometria', { method:'POST', body: JSON.stringify({ documento: doc, telefone: tel }) });
+      if(!r.ok){ throw new Error((r.data&&r.data.erro)||'Falha ao disparar biometria'); }
+      $('consMsg').className='msg ok'; $('consMsg').textContent='Link de biometria enviado ao cliente por SMS. O resultado aparece aqui quando ele concluir.';
+    } else {
+      const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc }) });
+      if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
+      let res = r.data;
+      // poll se ainda pendente
+      let tentativas=0;
+      while(res && (res.situacao==='pendente' || res.status==='pendente') && tentativas<15){
+        await new Promise(s=>setTimeout(s,2000)); tentativas++;
+        const p = await api('/api/cadastro/pesquisa/'+res.pesquisa_id);
+        if(p.ok) res=p.data;
+      }
+      renderResultado(res);
+    }
+  }catch(e){ $('consMsg').className='msg err'; $('consMsg').textContent=String(e.message||e); }
+  $('btnConsultar').disabled=false; $('btnConsultar').textContent='Consultar';
+}
+
+function corSituacao(s){ s=String(s||'').toLowerCase();
+  if(s==='liberado'||s==='recomendado'||s==='aprovado') return ['#16A34A','APROVADO'];
+  if(s==='bloqueado'||s==='nao_recomendado'||s==='reprovado') return ['#b91c1c','NÃO RECOMENDADO'];
+  return ['#b45309', (s==='pendente'?'EM ANÁLISE':'INDISPONÍVEL')]; }
+
+function renderResultado(res){
+  if(!res){ $('consMsg').className='msg err'; $('consMsg').textContent='Sem resposta.'; return; }
+  const [cor,label]=corSituacao(res.situacao);
+  let html = '<span class="verd" style="background:'+cor+'">'+label+'</span>';
+  const rows=[];
+  if(res.nome) rows.push(['Nome', res.nome]);
+  if(res.documento) rows.push(['Documento', res.documento]);
+  if(res.validade) rows.push(['Validade', res.validade]);
+  if(Array.isArray(res.fontes)&&res.fontes.length) rows.push(['Fontes consultadas', res.fontes.join(' · ')]);
+  if(Array.isArray(res.motivos)&&res.motivos.length) rows.push(['Observações', res.motivos.join(' · ')]);
+  html += '<div style="margin-top:14px">'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('')+'</div>';
+  html += '<div class="lgpd">Veredito apenas — o motivo e a validade seguem a política LGPD da Acanto.</div>';
+  $('resCard').innerHTML=html; $('resCard').style.display='block';
+}
+
+// ---- relatório ----
+async function carregarRelatorio(){
+  $('relCard').innerHTML='carregando…';
+  const r = await api('/api/cadastro/consultas/uso');
+  if(!r.ok){ $('relCard').innerHTML='Não foi possível carregar o relatório.'; return; }
+  const d=r.data||{};
+  const linhas = Array.isArray(d.itens)?d.itens:(Array.isArray(d)?d:[]);
+  let html='';
+  if(d.total!=null||d.por_tipo){ html+='<div style="font-size:22px;font-weight:700">'+(d.total!=null?d.total:'—')+'</div><div style="font-size:12px;color:#8795ab;margin-bottom:12px">consultas no período</div>'; }
+  html+='<table><thead><tr><th>Data</th><th>Tipo</th><th>Documento</th><th style="text-align:right">Valor</th></tr></thead><tbody>';
+  if(linhas.length){ linhas.slice(0,50).forEach(x=>{ html+='<tr><td>'+(x.data||x.criado_em||'')+'</td><td>'+(x.tipo||'')+'</td><td>'+(x.documento||x.alvo_documento||'')+'</td><td style="text-align:right">'+(x.valor!=null?('R$ '+x.valor):'')+'</td></tr>'; }); }
+  else { html+='<tr><td colspan="4" style="color:#9aa4b3">Sem consultas no período.</td></tr>'; }
+  html+='</tbody></table>';
+  $('relCard').innerHTML=html;
+}
+</script></body></html>
