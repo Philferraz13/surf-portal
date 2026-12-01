@@ -249,9 +249,15 @@ function renderResultado(res){
   if(pe&&pe.credito){
     const c=pe.credito; let badge,cls,txt;
     if(c.sem_dados){badge='SEM BASE';cls='warn';txt='Não foi localizada base de crédito para este CPF.';}
-    else if(c.restritivo){badge='COM RESTRITIVO';cls='bad';txt='Possui apontamento / negativação financeira ativa.';}
-    else{badge='SEM RESTRITIVO';cls='ok';txt='Nenhum apontamento financeiro ativo localizado.';}
-    html+='<div class="sec"><div class="sect">Crédito · Financeira PF</div><div class="credito '+cls+'"><span class="cbadge">'+badge+'</span>'+(c.score!=null?'<div class="cscore"><b>'+esc(String(c.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+txt+'</div></div></div>';
+    else if(c.restritivo){badge='RESTRIÇÃO GRAVE';cls='bad';txt='Ação judicial e/ou CPF irregular.';}
+    else if(c.negativacao){badge='NEGATIVADO';cls='warn';txt='Possui apontamento / negativação financeira ativa.';}
+    else{badge='SEM RESTRIÇÃO';cls='ok';txt='Nenhum apontamento financeiro ativo localizado.';}
+    const cr=[['Negativação', c.negativacao?'Sim':'Não'], ['Ação judicial', c.acao_judicial?'Sim':'Não']];
+    if(c.status_cpf) cr.push(['Status do CPF', String(c.status_cpf)]);
+    html+='<div class="sec"><div class="sect">Crédito · Financeira PF</div>'
+      +'<div class="credito '+cls+'"><span class="cbadge">'+badge+'</span>'+(c.score!=null?'<div class="cscore"><b>'+esc(String(c.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+txt+'</div></div>'
+      +'<div style="margin-top:12px">'+cr.map(r=>{const sim=r[1]==='Sim',nao=r[1]==='Não';return '<div class="r"><span class="k">'+r[0]+'</span><span class="v"><span class="flag '+(sim?'w':(nao?'g':''))+'">'+esc(r[1])+'</span></span></div>';}).join('')+'</div>'
+      +'</div>';
   }
   // ANTECEDENTES + MANDADO
   if(pe&&(pe.antecedentes||pe.mandado)){
