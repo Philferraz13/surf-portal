@@ -7,8 +7,8 @@
   body{background:#eceff5;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#0E2440;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1040px;margin:26px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px -28px rgba(15,39,66,.35);border:1px solid #e3e8f0}
   .top{height:64px;background:linear-gradient(100deg,#1746D4 0%,#1F8FD8 56%,#22C3E6 100%);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
-  .logo{color:#fff;font-weight:700;font-size:21px;letter-spacing:-.5px}
-  .tag{color:#dbe9fb;font-size:12.5px;margin-left:10px}
+  .logo{color:#fff;font-weight:700;font-size:30px;letter-spacing:-.5px;line-height:1}
+  .tag{color:#dbe9fb;font-size:13px;margin-left:11px;padding-bottom:3px}
   .co{display:flex;align-items:center;gap:11px;color:#cfe0fb;font-size:11px}
   .co b{color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:7px}
   .co .sair{color:#fff;cursor:pointer;font-size:12px;text-decoration:underline;opacity:.9}
@@ -59,6 +59,10 @@
   .credito.ok .cbadge{background:#16A34A}.credito.bad .cbadge{background:#b91c1c}.credito.warn .cbadge{background:#C77C12}
   .cscore{text-align:center;line-height:1}.cscore b{font-size:26px;font-weight:800}.cscore span{display:block;font-size:10px;color:#8795ab;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
   .ctxt{font-size:13px;color:#3a4859;flex:1;min-width:150px}
+  .subrow{display:flex;gap:10px;margin-top:10px}
+  .sscore{flex:1;text-align:center;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px}
+  .sscore b{display:block;font-size:19px;font-weight:800;color:#1746D4}
+  .sscore span{font-size:10px;color:#8795ab;text-transform:uppercase;letter-spacing:.05em}
   .disc{font-size:11px;color:#9aa4b3;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f6}
   .rtitle{font-size:16px;font-weight:700;margin-bottom:2px}.rsub{font-size:12px;color:#8795ab;margin-bottom:6px}
   .procsum{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -93,8 +97,8 @@
 
 <div id="appView" style="display:none"><div class="wrap">
   <div class="top">
-    <div style="display:flex;align-items:center"><img id="surfLogo" alt="surf" style="height:28px;display:none"><span class="logo" id="surfWord">surf</span><span class="tag">Consulta de risco</span></div>
-    <div class="co"><span>powered by</span><b>ACANTO</b><span class="sair" id="btnSair">sair</span></div>
+    <div style="display:flex;align-items:flex-end"><img id="surfLogo" alt="surf" style="height:38px;display:none"><span class="logo" id="surfWord">surf</span><span class="tag">Plataforma de Consulta</span></div>
+    <div class="co"><span class="sair" id="btnSair">sair</span></div>
   </div>
   <div class="body">
     <div class="side">
@@ -254,10 +258,24 @@ function renderResultado(res){
     else{badge='SEM RESTRIÇÃO';cls='ok';txt='Nenhum apontamento financeiro ativo localizado.';}
     const cr=[['Negativação', c.negativacao?'Sim':'Não'], ['Ação judicial', c.acao_judicial?'Sim':'Não']];
     if(c.status_cpf) cr.push(['Status do CPF', String(c.status_cpf)]);
+    if(c.consultas_30d!=null) cr.push(['Consultas (30d)', String(c.consultas_30d)]);
+    const sub=[];
+    if(c.score_compromisso!=null) sub.push('<span class="sscore"><b>'+esc(String(c.score_compromisso))+'</b><span>compromisso</span></span>');
+    if(c.score_perfil!=null) sub.push('<span class="sscore"><b>'+esc(String(c.score_perfil))+'</b><span>perfil</span></span>');
     html+='<div class="sec"><div class="sect">Crédito · Financeira PF</div>'
-      +'<div class="credito '+cls+'"><span class="cbadge">'+badge+'</span>'+(c.score!=null?'<div class="cscore"><b>'+esc(String(c.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+txt+'</div></div>'
-      +'<div style="margin-top:12px">'+cr.map(r=>{const sim=r[1]==='Sim',nao=r[1]==='Não';return '<div class="r"><span class="k">'+r[0]+'</span><span class="v"><span class="flag '+(sim?'w':(nao?'g':''))+'">'+esc(r[1])+'</span></span></div>';}).join('')+'</div>'
+      +'<div class="credito '+cls+'"><span class="cbadge">'+badge+'</span>'+(c.score!=null?'<div class="cscore"><b>'+esc(String(c.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+txt+(c.segmento?'<div style="margin-top:5px;font-size:11.5px;color:#8795ab"><b style="color:#55606f">Segmento:</b> '+esc(c.segmento)+'</div>':'')+'</div></div>'
+      +(sub.length?'<div class="subrow">'+sub.join('')+'</div>':'')
+      +'<div style="margin-top:12px">'+cr.map(r=>{const sim=r[1]==='Sim',nao=r[1]==='Não';const fl=sim?'w':(nao?'g':'');return '<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+(fl?'<span class="flag '+fl+'">'+esc(r[1])+'</span>':esc(r[1]))+'</span></div>';}).join('')+'</div>'
       +'</div>';
+  }
+  // CONTATO (da Financeira PF): endereço, telefone, e-mail, sociedade. Útil p/ a Surf confirmar o titular.
+  if(pe&&pe.contato){
+    const ct=pe.contato; const cc=[];
+    if(ct.endereco) cc.push(['Endereço', ct.endereco]);
+    if(ct.telefone) cc.push(['Telefone', ct.telefone]);
+    if(ct.email) cc.push(['E-mail', ct.email]);
+    if(ct.sociedade&&ct.sociedade.nome) cc.push(['Sócio de', ct.sociedade.nome+(ct.sociedade.cnpj?(' · '+ct.sociedade.cnpj):'')]);
+    if(cc.length) html+='<div class="sec"><div class="sect">Contato e vínculos</div>'+cc.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v" style="max-width:62%">'+esc(String(r[1]))+'</span></div>').join('')+'</div>';
   }
   // ANTECEDENTES + MANDADO
   if(pe&&(pe.antecedentes||pe.mandado)){
