@@ -41,6 +41,18 @@
   .regmark{position:absolute;top:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #0E2440;transform:translateX(-50%)}
   .reglbl{display:flex;justify-content:space-between;font-size:10.5px;color:#9aa4b3;margin-top:7px;font-weight:600}
   .deccap{font-size:11px;color:#8795ab;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+  .sec{margin-top:18px;border-top:1px solid #eef1f6;padding-top:14px}
+  .sect{font-size:11px;color:#8795ab;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+  .ev{display:flex;gap:9px;align-items:flex-start;font-size:13px;padding:6px 0;color:#2b3a4e}
+  .ev .ic{flex-shrink:0;width:16px;text-align:center;font-weight:700}
+  .ev .ft{font-size:10px;color:#9aa4b3;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#f1f4f8;padding:2px 7px;border-radius:6px;margin-right:7px;white-space:nowrap}
+  .risco{display:flex;gap:9px;align-items:flex-start;font-size:13px;padding:9px 11px;border-radius:9px;margin-bottom:7px;line-height:1.45}
+  .risco.bad{background:#fdf2f0;color:#8a2a1e}.risco.ok{background:#f1f8f1;color:#2f5a38}.risco.warn{background:#fdf7ec;color:#7a5313}
+  .soc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f1f4f8;font-size:13px}
+  .soc .pct{color:#9aa4b3;font-size:12px}
+  .soc.rest{background:#fdf2f0;border-radius:8px;padding:9px 11px}
+  .flag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;margin-left:auto}
+  .flag.r{background:#fde4e0;color:#b91c1c}.flag.g{background:#e3f3e6;color:#2f6b47}
   table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   th{color:#9aa4b3;font-weight:600;text-align:left;padding:6px 0}td{padding:8px 0;border-top:1px solid #f1f4f8}
   /* login */
@@ -213,9 +225,49 @@ function renderResultado(res){
   if(Array.isArray(res.fontes)&&res.fontes.length) rows.push(['Fontes consultadas', res.fontes.join(' · ')]);
   if(Array.isArray(res.motivos)&&res.motivos.length) rows.push(['Observações', res.motivos.join(' · ')]);
   html += '<div style="margin-top:16px">'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('')+'</div>';
-  html += '<div class="lgpd">Decisão da Surf sobre dados Arkeyva · o detalhe do motivo segue a política LGPD da Acanto.</div>';
+
+  // DETALHE (pessoa): riscos estruturados + evidências — só vem quando o contrato libera (ver_detalhe).
+  if(res.detalhe){
+    const rk=Array.isArray(res.detalhe.riscos)?res.detalhe.riscos:[];
+    const ev=Array.isArray(res.detalhe.evidencias)?res.detalhe.evidencias:[];
+    if(rk.length){
+      html+='<div class="sec"><div class="sect">Pontos de atenção</div>'+rk.map(r=>{
+        const bad=/reject|bloque|reprov/i.test(String(r.resultado||''))||/réu|reu|crime|restritiv|processo|protesto/i.test(String(r.texto||''));
+        const cls=bad?'bad':'ok'; const ic=bad?'⚠':'✓';
+        return '<div class="risco '+cls+'"><span>'+ic+'</span><span>'+esc(r.texto||r.dimensao)+'</span></div>';
+      }).join('')+'</div>';
+    }
+    if(ev.length){
+      html+='<div class="sec"><div class="sect">Evidências consultadas</div>'+ev.map(e=>{
+        const m=String(e).match(/^\s*\[([^\]]+)\]\s*(.*)$/); const ft=m?m[1]:''; const tx=m?m[2]:String(e);
+        const bad=/réu|reu|crime|medida|restritiv|protesto|mandado|processo/i.test(tx);
+        return '<div class="ev"><span class="ic" style="color:'+(bad?'#b45309':'#16A34A')+'">'+(bad?'•':'✓')+'</span>'+(ft?'<span class="ft">'+esc(ft)+'</span>':'')+'<span>'+esc(tx)+'</span></div>';
+      }).join('')+'</div>';
+    }
+  }
+
+  // EMPRESA (CNPJ): bloco rico — situação, razão social, sócios com % e flag de restrição.
+  if(res.empresa){
+    const e=res.empresa; const er=[];
+    if(e.situacao_cadastral) er.push(['Situação cadastral', e.situacao_cadastral + (e.data_abertura?(' · desde '+fmtData(e.data_abertura)):'')]);
+    if(e.razao_social) er.push(['Razão social', e.razao_social]);
+    if(e.cnae_principal) er.push(['Atividade', e.cnae_principal]);
+    if(e.protestos_total!=null) er.push(['Protestos', e.protestos_total]);
+    if(e.acoes_judiciais!=null) er.push(['Ações judiciais', e.acoes_judiciais]);
+    let eh='<div class="sec"><div class="sect">Dados da empresa</div>'+er.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+esc(String(r[1]))+'</span></div>').join('');
+    if(Array.isArray(e.socios)&&e.socios.length){
+      eh+='<div class="sect" style="margin-top:14px">Quadro societário</div>'+e.socios.map(s=>{
+        const rest=!!s.negativado;
+        return '<div class="soc'+(rest?' rest':'')+'">'+(rest?'<span style="color:#b91c1c">!</span>':'<span style="color:#16A34A">✓</span>')+'<span>'+esc(s.nome||'Sócio')+(s.percentual!=null?' <span class="pct">('+s.percentual+'%)</span>':'')+'</span><span class="flag '+(rest?'r':'g')+'">'+(rest?'com restrição':'sem restrição')+'</span></div>';
+      }).join('');
+    }
+    eh+='</div>'; html+=eh;
+  }
+
+  html += '<div class="lgpd">Decisão da Surf sobre dados Arkeyva · dados de fonte pública (Justiça/Receita). Restritivo financeiro e vitimologia seguem protegidos pela política LGPD da Acanto.</div>';
   $('resCard').innerHTML=html; $('resCard').style.display='block';
 }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 // ---- relatório ----
 async function carregarRelatorio(){
