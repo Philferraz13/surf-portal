@@ -226,6 +226,7 @@ function decisao(s){ s=String(s||'').toLowerCase();
 
 function fmtData(v){ if(!v) return v; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('pt-BR'); }
 function idade(v){ if(!v) return null; const d=new Date(v); if(isNaN(d)) return null; const h=new Date(); let a=h.getFullYear()-d.getFullYear(); const m=h.getMonth()-d.getMonth(); if(m<0||(m===0&&h.getDate()<d.getDate())) a--; return (a>0&&a<120)?a:null; }
+function fmtMoeda(v){ if(v==null||v==='') return null; if(typeof v==='string'&&/R\$/.test(v)) return v; const n=typeof v==='number'?v:Number(String(v).replace(/[^\d.,-]/g,'').replace(/\.(?=\d{3}\b)/g,'').replace(',','.')); if(!isFinite(n)) return String(v); return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 
 function renderResultado(res){
   if(!res){ $('consMsg').className='msg err'; $('consMsg').textContent='Sem resposta.'; return; }
@@ -300,22 +301,41 @@ function renderResultado(res){
     }
   }
 
-  // EMPRESA (CNPJ): bloco rico — situação, razão social, sócios com % e flag de restrição.
+  // EMPRESA (CNPJ): visão profissional — cadastro + crédito PJ (score) + protestos abertos + sócios.
   if(res.empresa){
-    const e=res.empresa; const er=[];
-    if(e.situacao_cadastral) er.push(['Situação cadastral', e.situacao_cadastral + (e.data_abertura?(' · desde '+fmtData(e.data_abertura)):'')]);
+    const e=res.empresa;
+    // 1) Dados cadastrais
+    const er=[];
     if(e.razao_social) er.push(['Razão social', e.razao_social]);
+    if(res.documento) er.push(['CNPJ', res.documento]);
+    if(e.situacao_cadastral) er.push(['Situação cadastral', e.situacao_cadastral + (e.data_abertura?(' · desde '+fmtData(e.data_abertura)):'')]);
     if(e.cnae_principal) er.push(['Atividade', e.cnae_principal]);
-    if(e.protestos_total!=null) er.push(['Protestos', e.protestos_total]);
-    if(e.acoes_judiciais!=null) er.push(['Ações judiciais', e.acoes_judiciais]);
-    let eh='<div class="sec"><div class="sect">Dados da empresa</div>'+er.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+esc(String(r[1]))+'</span></div>').join('');
-    if(Array.isArray(e.socios)&&e.socios.length){
-      eh+='<div class="sect" style="margin-top:14px">Quadro societário</div>'+e.socios.map(s=>{
-        const rest=!!s.negativado;
-        return '<div class="soc'+(rest?' rest':'')+'">'+(rest?'<span style="color:#b91c1c">!</span>':'<span style="color:#16A34A">✓</span>')+'<span>'+esc(s.nome||'Sócio')+(s.percentual!=null?' <span class="pct">('+s.percentual+'%)</span>':'')+'</span><span class="flag '+(rest?'r':'g')+'">'+(rest?'com restrição':'sem restrição')+'</span></div>';
-      }).join('');
+    if(e.natureza_juridica) er.push(['Natureza jurídica', e.natureza_juridica]);
+    if(fmtMoeda(e.capital)) er.push(['Capital social', fmtMoeda(e.capital)]);
+    const end=[e.endereco, e.municipio, e.uf].filter(Boolean).join(', '); if(end) er.push(['Endereço', end]);
+    html+='<div class="sec" style="border-top:0;margin-top:6px;padding-top:0"><div class="sect">Dados da empresa</div>'+er.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v" style="max-width:60%">'+esc(String(r[1]))+'</span></div>').join('')+'</div>';
+    // 2) Crédito PJ (score + risco)
+    if(e.score!=null || e.risco_credito){
+      const risco=String(e.risco_credito||'').toUpperCase();
+      const cls=/ALTO/.test(risco)?'bad':((/M[ÉE]DIO/.test(risco))?'warn':'ok');
+      html+='<div class="sec"><div class="sect">Crédito · Empresa</div><div class="credito '+cls+'"><span class="cbadge">'+(risco?('RISCO '+risco):'CRÉDITO')+'</span>'+(e.score!=null?'<div class="cscore"><b>'+esc(String(e.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+esc(e.score_msg||'Avaliação de crédito da empresa.')+(e.probabilidade_pagamento!=null?'<div style="margin-top:5px;font-size:11.5px;color:#8795ab"><b style="color:#55606f">Probabilidade de pagamento:</b> '+esc(String(e.probabilidade_pagamento))+'%</div>':'')+'</div></div></div>';
     }
-    eh+='</div>'; html+=eh;
+    // 3) Restritivos: resumo + protestos abertos
+    const prot=Array.isArray(e.protestos)?e.protestos:[];
+    if(prot.length || e.protestos_total!=null || (e.acoes_judiciais!=null) || (e.pendencias_total!=null)){
+      const chips=[];
+      if(prot.length) chips.push('<span class="pchip t">'+prot.length+' protesto'+(prot.length!=1?'s':'')+(fmtMoeda(e.protestos_valor)?(' · '+fmtMoeda(e.protestos_valor)):'')+'</span>');
+      else if(e.protestos_total!=null) chips.push('<span class="pchip '+(e.protestos_total>0?'t':'n')+'">'+e.protestos_total+' protesto'+(e.protestos_total!=1?'s':'')+'</span>');
+      if(e.acoes_judiciais!=null) chips.push('<span class="pchip '+(e.acoes_judiciais>0?'t':'n')+'">'+e.acoes_judiciais+' ação judicial'+(e.acoes_judiciais!=1?'ões':'')+(fmtMoeda(e.acoes_valor)?(' · '+fmtMoeda(e.acoes_valor)):'')+'</span>');
+      if(e.pendencias_total!=null && e.pendencias_total>0) chips.push('<span class="pchip a">'+e.pendencias_total+' pendência'+(e.pendencias_total!=1?'s':'')+'</span>');
+      let ph='<div class="sec"><div class="sect">Restritivos</div><div class="procsum">'+chips.join('')+'</div>';
+      ph+=prot.map(p=>'<div class="proc bad"><span class="pic">●</span><div class="pbody"><div class="ptit">'+esc(p.valor||'Protesto')+(p.cidade?(' · '+esc(p.cidade)):'')+'</div>'+(p.cartorio?'<div class="ppills"><span class="ppill">'+esc(String(p.cartorio).replace(/CART[óo]RIO/i,'Cartório')).slice(0,70)+'</span></div>':'')+'</div></div>').join('');
+      ph+='</div>'; html+=ph;
+    }
+    // 4) Quadro societário
+    if(Array.isArray(e.socios)&&e.socios.length){
+      html+='<div class="sec"><div class="sect">Quadro societário</div>'+e.socios.map(s=>{const rest=!!s.negativado;return '<div class="soc'+(rest?' rest':'')+'">'+(rest?'<span style="color:#b91c1c">!</span>':'<span style="color:#16A34A">✓</span>')+'<span>'+esc(s.nome||'Sócio')+(s.percentual!=null?' <span class="pct">('+s.percentual+'%)</span>':'')+'</span><span class="flag '+(rest?'r':'g')+'">'+(rest?'com restrição':'sem restrição')+'</span></div>';}).join('')+'</div>';
+    }
   }
 
   // BIOMETRIA opt-in: só no CPF. Confirma que a pessoa é o titular (prova de vida + selfie × documento).
