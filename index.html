@@ -338,7 +338,7 @@ function renderResultado(res){
       if(prot.length) chips.push('<span class="pchip t">'+prot.length+' protesto'+(prot.length!=1?'s':'')+(fmtMoeda(e.protestos_valor)?(' · '+fmtMoeda(e.protestos_valor)):'')+'</span>');
       else if(e.protestos_total!=null) chips.push('<span class="pchip '+(e.protestos_total>0?'t':'n')+'">'+e.protestos_total+' protesto'+(e.protestos_total!=1?'s':'')+'</span>');
       if(e.acoes_judiciais!=null) chips.push('<span class="pchip '+(e.acoes_judiciais>0?'t':'n')+'">'+e.acoes_judiciais+' ação judicial'+(e.acoes_judiciais!=1?'ões':'')+(fmtMoeda(e.acoes_valor)?(' · '+fmtMoeda(e.acoes_valor)):'')+'</span>');
-      if(e.pendencias_total!=null && e.pendencias_total>0) chips.push('<span class="pchip a">'+e.pendencias_total+' pendência'+(e.pendencias_total!=1?'s':'')+'</span>');
+      if(e.pendencias_total!=null && e.pendencias_total>0) chips.push('<span class="pchip a">'+fmtMoeda(e.pendencias_total)+' em pendências</span>');
       const apont=Array.isArray(e.apontamentos)?e.apontamentos:[];
       if(apont.length) chips.push('<span class="pchip t">'+apont.length+' credor'+(apont.length!=1?'es':'')+(fmtMoeda(e.apontamentos_total)?(' · '+fmtMoeda(e.apontamentos_total)):'')+'</span>');
       let ph='<div class="sec"><div class="sect">Restritivos</div><div class="procsum">'+chips.join('')+'</div>';
