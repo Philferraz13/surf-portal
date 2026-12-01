@@ -52,7 +52,15 @@
   .soc .pct{color:#9aa4b3;font-size:12px}
   .soc.rest{background:#fdf2f0;border-radius:8px;padding:9px 11px}
   .flag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;margin-left:auto}
-  .flag.r{background:#fde4e0;color:#b91c1c}.flag.g{background:#e3f3e6;color:#2f6b47}
+  .flag.r{background:#fde4e0;color:#b91c1c}.flag.g{background:#e3f3e6;color:#2f6b47}.flag.w{background:#fdecd2;color:#8a5712}
+  .credito{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:12px;flex-wrap:wrap}
+  .credito.ok{background:#f1f8f1;border:1px solid #cfe6d3}.credito.bad{background:#fdf2f0;border:1px solid #f3cfc9}.credito.warn{background:#fdf7ec;border:1px solid #efd9b0}
+  .cbadge{font-weight:800;font-size:14px;letter-spacing:.3px;padding:7px 13px;border-radius:9px;color:#fff;white-space:nowrap}
+  .credito.ok .cbadge{background:#16A34A}.credito.bad .cbadge{background:#b91c1c}.credito.warn .cbadge{background:#C77C12}
+  .cscore{text-align:center;line-height:1}.cscore b{font-size:26px;font-weight:800}.cscore span{display:block;font-size:10px;color:#8795ab;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  .ctxt{font-size:13px;color:#3a4859;flex:1;min-width:150px}
+  .disc{font-size:11px;color:#9aa4b3;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f6}
+  .rtitle{font-size:16px;font-weight:700;margin-bottom:2px}.rsub{font-size:12px;color:#8795ab;margin-bottom:6px}
   table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   th{color:#9aa4b3;font-weight:600;text-align:left;padding:6px 0}td{padding:8px 0;border-top:1px solid #f1f4f8}
   /* login */
@@ -211,27 +219,39 @@ function fmtData(v){ if(!v) return v; const d=new Date(v); return isNaN(d)?v:d.t
 
 function renderResultado(res){
   if(!res){ $('consMsg').className='msg err'; $('consMsg').textContent='Sem resposta.'; return; }
-  const d=decisao(res.situacao);
-  const regua = '<div class="reguabox"><div class="regua">'
-    + '<i style="width:34%;background:#e7b4ae"></i><i style="width:32%;background:#f0d49a"></i><i style="width:34%;background:#aed8b6"></i>'
-    + (d.an?'':'<div class="regmark" style="left:'+d.pos+'%"></div>')
-    + '</div><div class="reglbl"><span>Negar</span><span>Revisar</span><span>Aprovar</span></div></div>';
-  let html = '<div class="deccap">Decisão · Surf</div>'
-    + '<div class="decwrap"><span class="dec" style="background:'+d.cor+'">'+d.txt+'</span>'+regua+'</div>';
+  // MODO-DADO (sem veredito): a Surf aplica o critério dela (crédito). A Acanto só organiza o dado.
+  const pe = res.pessoa || null;
+  const nome = (pe && pe.nome) || res.nome || null;
+  let html = '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados · Arkeyva via Acanto</div>';
+  // Identidade
   const rows=[];
-  if(res.nome) rows.push(['Nome', res.nome]);
   if(res.documento) rows.push(['Documento', res.documento]);
-  if(res.validade) rows.push(['Válido até', fmtData(res.validade)]);
+  if(pe&&pe.cnh_categoria) rows.push(['CNH', pe.cnh_categoria+(pe.cnh_validade?(' · validade '+fmtData(pe.cnh_validade)):'')]);
+  if(res.validade) rows.push(['Dados válidos até', fmtData(res.validade)]);
   if(Array.isArray(res.fontes)&&res.fontes.length) rows.push(['Fontes consultadas', res.fontes.join(' · ')]);
-  if(Array.isArray(res.motivos)&&res.motivos.length) rows.push(['Observações', res.motivos.join(' · ')]);
-  html += '<div style="margin-top:16px">'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('')+'</div>';
+  html += '<div class="sec" style="border-top:0;margin-top:6px;padding-top:0"><div class="sect">Identidade</div>'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+esc(String(r[1]))+'</span></div>').join('')+'</div>';
+  // CRÉDITO — o que a Surf liga (chip pré-pago)
+  if(pe&&pe.credito){
+    const c=pe.credito; let badge,cls,txt;
+    if(c.sem_dados){badge='SEM BASE';cls='warn';txt='Não foi localizada base de crédito para este CPF.';}
+    else if(c.restritivo){badge='COM RESTRITIVO';cls='bad';txt='Possui apontamento / negativação financeira ativa.';}
+    else{badge='SEM RESTRITIVO';cls='ok';txt='Nenhum apontamento financeiro ativo localizado.';}
+    html+='<div class="sec"><div class="sect">Crédito · Financeira PF</div><div class="credito '+cls+'"><span class="cbadge">'+badge+'</span>'+(c.score!=null?'<div class="cscore"><b>'+esc(String(c.score))+'</b><span>score</span></div>':'')+'<div class="ctxt">'+txt+'</div></div></div>';
+  }
+  // ANTECEDENTES + MANDADO
+  if(pe&&(pe.antecedentes||pe.mandado)){
+    const sin=[];
+    if(pe.antecedentes) sin.push(['Antecedentes criminais', pe.antecedentes.nada_consta?'Nada consta':(pe.antecedentes.status||'Consta'), pe.antecedentes.nada_consta?'g':'w']);
+    if(pe.mandado) sin.push(['Mandado de prisão', pe.mandado.ativo?'ATIVO':'Nenhum', pe.mandado.ativo?'r':'g']);
+    html+='<div class="sec"><div class="sect">Antecedentes</div>'+sin.map(s=>'<div class="r"><span class="k">'+s[0]+'</span><span class="v"><span class="flag '+s[2]+'">'+esc(String(s[1]))+'</span></span></div>').join('')+'</div>';
+  }
 
   // DETALHE (pessoa): riscos estruturados + evidências — só vem quando o contrato libera (ver_detalhe).
   if(res.detalhe){
     const rk=Array.isArray(res.detalhe.riscos)?res.detalhe.riscos:[];
     const ev=Array.isArray(res.detalhe.evidencias)?res.detalhe.evidencias:[];
     if(rk.length){
-      html+='<div class="sec"><div class="sect">Pontos de atenção</div>'+rk.map(r=>{
+      html+='<div class="sec"><div class="sect">Processos e judicial</div>'+rk.map(r=>{
         const bad=/reject|bloque|reprov/i.test(String(r.resultado||''))||/réu|reu|crime|restritiv|processo|protesto/i.test(String(r.texto||''));
         const cls=bad?'bad':'ok'; const ic=bad?'⚠':'✓';
         return '<div class="risco '+cls+'"><span>'+ic+'</span><span>'+esc(r.texto||r.dimensao)+'</span></div>';
@@ -264,7 +284,7 @@ function renderResultado(res){
     eh+='</div>'; html+=eh;
   }
 
-  html += '<div class="lgpd">Decisão da Surf sobre dados Arkeyva · dados de fonte pública (Justiça/Receita). Restritivo financeiro e vitimologia seguem protegidos pela política LGPD da Acanto.</div>';
+  html += '<div class="disc">Dados organizados pela Acanto (fontes Arkeyva). <b>A decisão é da Surf</b> — este painel não emite aprovação/recusa. Uso restrito à finalidade contratada; tratamento conforme LGPD.</div>';
   $('resCard').innerHTML=html; $('resCard').style.display='block';
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
