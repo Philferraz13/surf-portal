@@ -270,11 +270,17 @@ function renderResultado(res){
   // CONTATO (da Financeira PF): endereço, telefone, e-mail, sociedade. Útil p/ a Surf confirmar o titular.
   if(pe&&pe.contato){
     const ct=pe.contato; const cc=[];
-    if(ct.endereco) cc.push(['Endereço', ct.endereco]);
+    if(ct.endereco) cc.push(['Endereço atual', ct.endereco]);
     if(ct.telefone) cc.push(['Telefone', ct.telefone]);
     if(ct.email) cc.push(['E-mail', ct.email]);
+    if(ct.enderecos_qtd!=null && ct.enderecos_qtd>1) cc.push(['Endereços conhecidos', ct.enderecos_qtd]);
     if(ct.sociedade&&ct.sociedade.nome) cc.push(['Sócio de', ct.sociedade.nome+(ct.sociedade.cnpj?(' · '+ct.sociedade.cnpj):'')]);
-    if(cc.length) html+='<div class="sec"><div class="sect">Contato e vínculos</div>'+cc.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v" style="max-width:62%">'+esc(String(r[1]))+'</span></div>').join('')+'</div>';
+    let ctHtml = cc.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v" style="max-width:62%">'+esc(String(r[1]))+'</span></div>').join('');
+    if(Array.isArray(ct.enderecos) && ct.enderecos.length>1){
+      ctHtml += '<div style="font-size:11px;color:#8795ab;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px">Histórico de endereços</div>'
+        + ct.enderecos.slice(0,5).map(a=>'<div class="ev"><span class="ic" style="color:#9aa4b3">·</span><span>'+esc(a)+'</span></div>').join('');
+    }
+    if(ctHtml) html+='<div class="sec"><div class="sect">Contato e vínculos</div>'+ctHtml+'</div>';
   }
   // ANTECEDENTES + MANDADO
   if(pe&&(pe.antecedentes||pe.mandado)){
