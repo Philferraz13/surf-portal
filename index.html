@@ -143,8 +143,11 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let TOKEN = null, tipo = 'motorista';
 
 const $ = (id) => document.getElementById(id);
-async function api(path, opts){ opts = opts||{}; opts.headers = Object.assign({'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'}, opts.headers||{});
-  const r = await fetch(API+path, opts); let j=null; try{ j=await r.json(); }catch{}; return { ok:r.ok, status:r.status, data:j }; }
+async function api(path, opts){ opts = Object.assign({}, opts||{}); opts.headers = Object.assign({'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'}, opts.headers||{});
+  const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 45000); opts.signal = ctrl.signal;
+  try{ const r = await fetch(API+path, opts); let j=null; try{ j=await r.json(); }catch{}; return { ok:r.ok, status:r.status, data:j }; }
+  catch(e){ return { ok:false, status:0, data:{ erro:(e&&e.name==='AbortError')?'A consulta demorou demais — tente de novo.':'Falha de conexão — tente de novo.' } }; }
+  finally{ clearTimeout(to); } }
 
 // ---- login ----
 $('btnLogin').addEventListener('click', entrar);
