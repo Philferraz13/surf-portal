@@ -116,12 +116,10 @@
         <div class="tabs" id="tabs">
           <button class="tab on" data-t="motorista">Pessoa · CPF</button>
           <button class="tab" data-t="empresa">Empresa · CNPJ</button>
-          <button class="tab" data-t="biometria">Biometria · identidade</button>
         </div>
         <div id="formPad">
           <div class="qbar">
             <input id="doc" placeholder="Digite o CPF">
-            <input id="tel" placeholder="Telefone (biometria)" style="display:none;max-width:220px">
             <button class="qbtn" id="btnConsultar">Consultar</button>
           </div>
           <div class="msg" id="consMsg"></div>
@@ -191,36 +189,28 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   tipo=b.getAttribute('data-t');
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
   $('doc').placeholder = tipo==='empresa'?'Digite o CNPJ':'Digite o CPF';
-  $('tel').style.display = tipo==='biometria'?'block':'none';
-  $('doc').placeholder = tipo==='biometria'?'CPF do cliente':$('doc').placeholder;
   $('doc').value=''; $('consMsg').textContent=''; $('resCard').style.display='none';
 }));
 
 // ---- consulta ----
 $('btnConsultar').addEventListener('click', consultar);
 async function consultar(){
-  const doc=$('doc').value.trim(); const tel=$('tel').value.trim();
+  const doc=$('doc').value.trim();
   $('consMsg').className='msg'; $('consMsg').textContent=''; $('resCard').style.display='none';
   if(!doc){ $('consMsg').className='msg err'; $('consMsg').textContent='Informe o documento.'; return; }
   $('btnConsultar').disabled=true; $('btnConsultar').textContent='Consultando…';
   try{
-    if(tipo==='biometria'){
-      const r = await api('/api/cadastro/biometria', { method:'POST', body: JSON.stringify({ documento: doc, telefone: tel }) });
-      if(!r.ok){ throw new Error((r.data&&r.data.erro)||'Falha ao disparar biometria'); }
-      $('consMsg').className='msg ok'; $('consMsg').textContent='Link de biometria enviado ao cliente por SMS. O resultado aparece aqui quando ele concluir.';
-    } else {
-      const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc }) });
-      if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
-      let res = r.data;
-      // poll se ainda pendente
-      let tentativas=0;
-      while(res && (res.situacao==='pendente' || res.status==='pendente') && tentativas<15){
-        await new Promise(s=>setTimeout(s,2000)); tentativas++;
-        const p = await api('/api/cadastro/pesquisa/'+res.pesquisa_id);
-        if(p.ok) res=p.data;
-      }
-      renderResultado(res);
+    const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc }) });
+    if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
+    let res = r.data;
+    // poll se ainda pendente
+    let tentativas=0;
+    while(res && (res.situacao==='pendente' || res.status==='pendente') && tentativas<15){
+      await new Promise(s=>setTimeout(s,2000)); tentativas++;
+      const p = await api('/api/cadastro/pesquisa/'+res.pesquisa_id);
+      if(p.ok) res=p.data;
     }
+    renderResultado(res);
   }catch(e){ $('consMsg').className='msg err'; $('consMsg').textContent=String(e.message||e); }
   $('btnConsultar').disabled=false; $('btnConsultar').textContent='Consultar';
 }
