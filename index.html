@@ -32,7 +32,15 @@
   .card{border:1px solid #eef1f6;border-radius:14px;padding:18px;margin-top:14px;display:none}
   .r{display:flex;gap:10px;padding:8px 0;border-top:1px solid #f1f4f8;font-size:13px}.r:first-child{border-top:0}
   .r .k{flex:1;color:#55606f}.r .v{color:#0E2440;text-align:right;font-weight:500}
-  .lgpd{font-size:11px;color:#9aa4b3;margin-top:10px}
+  .lgpd{font-size:11px;color:#9aa4b3;margin-top:12px}
+  .decwrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:6px}
+  .dec{color:#fff;font-weight:800;font-size:20px;padding:12px 26px;border-radius:12px;letter-spacing:.4px;white-space:nowrap}
+  .reguabox{flex:1;min-width:230px}
+  .regua{position:relative;height:12px;border-radius:7px;overflow:hidden;display:flex}
+  .regua i{display:block;height:100%}
+  .regmark{position:absolute;top:-7px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #0E2440;transform:translateX(-50%)}
+  .reglbl{display:flex;justify-content:space-between;font-size:10.5px;color:#9aa4b3;margin-top:7px;font-weight:600}
+  .deccap{font-size:11px;color:#8795ab;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
   table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   th{color:#9aa4b3;font-weight:600;text-align:left;padding:6px 0}td{padding:8px 0;border-top:1px solid #f1f4f8}
   /* login */
@@ -55,7 +63,7 @@
 
 <div id="appView" style="display:none"><div class="wrap">
   <div class="top">
-    <div style="display:flex;align-items:center"><span class="logo">surf</span><span class="tag">Consulta de risco</span></div>
+    <div style="display:flex;align-items:center"><img id="surfLogo" alt="surf" style="height:28px;display:none"><span class="logo" id="surfWord">surf</span><span class="tag">Consulta de risco</span></div>
     <div class="co"><span>powered by</span><b>ACANTO</b><span class="sair" id="btnSair">sair</span></div>
   </div>
   <div class="body">
@@ -178,23 +186,34 @@ async function consultar(){
   $('btnConsultar').disabled=false; $('btnConsultar').textContent='Consultar';
 }
 
-function corSituacao(s){ s=String(s||'').toLowerCase();
-  if(s==='liberado'||s==='recomendado'||s==='aprovado') return ['#16A34A','APROVADO'];
-  if(s==='bloqueado'||s==='nao_recomendado'||s==='reprovado') return ['#b91c1c','NÃO RECOMENDADO'];
-  return ['#b45309', (s==='pendente'?'EM ANÁLISE':'INDISPONÍVEL')]; }
+// Decisão em linguagem Surf (não "risco GR"): APROVAR / REVISAR / NEGAR.
+// pos = posição do marcador na régua (0=negar … 100=aprovar). an=sem marcador (estado neutro).
+function decisao(s){ s=String(s||'').toLowerCase();
+  if(['liberado','recomendado','aprovado','aprovar'].includes(s)) return {cor:'#16A34A',txt:'APROVAR',pos:88};
+  if(['bloqueado','nao_recomendado','reprovado','negar','negado'].includes(s)) return {cor:'#b91c1c',txt:'NEGAR',pos:12};
+  if(['revisar','atencao','atenção','alerta','revisão'].includes(s)) return {cor:'#C77C12',txt:'REVISAR',pos:50};
+  if(s==='pendente') return {cor:'#64748b',txt:'EM ANÁLISE',pos:50,an:true};
+  return {cor:'#64748b',txt:'INDISPONÍVEL',pos:50,an:true}; }
+
+function fmtData(v){ if(!v) return v; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('pt-BR'); }
 
 function renderResultado(res){
   if(!res){ $('consMsg').className='msg err'; $('consMsg').textContent='Sem resposta.'; return; }
-  const [cor,label]=corSituacao(res.situacao);
-  let html = '<span class="verd" style="background:'+cor+'">'+label+'</span>';
+  const d=decisao(res.situacao);
+  const regua = '<div class="reguabox"><div class="regua">'
+    + '<i style="width:34%;background:#e7b4ae"></i><i style="width:32%;background:#f0d49a"></i><i style="width:34%;background:#aed8b6"></i>'
+    + (d.an?'':'<div class="regmark" style="left:'+d.pos+'%"></div>')
+    + '</div><div class="reglbl"><span>Negar</span><span>Revisar</span><span>Aprovar</span></div></div>';
+  let html = '<div class="deccap">Decisão · Surf</div>'
+    + '<div class="decwrap"><span class="dec" style="background:'+d.cor+'">'+d.txt+'</span>'+regua+'</div>';
   const rows=[];
   if(res.nome) rows.push(['Nome', res.nome]);
   if(res.documento) rows.push(['Documento', res.documento]);
-  if(res.validade) rows.push(['Validade', res.validade]);
+  if(res.validade) rows.push(['Válido até', fmtData(res.validade)]);
   if(Array.isArray(res.fontes)&&res.fontes.length) rows.push(['Fontes consultadas', res.fontes.join(' · ')]);
   if(Array.isArray(res.motivos)&&res.motivos.length) rows.push(['Observações', res.motivos.join(' · ')]);
-  html += '<div style="margin-top:14px">'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('')+'</div>';
-  html += '<div class="lgpd">Veredito apenas — o motivo e a validade seguem a política LGPD da Acanto.</div>';
+  html += '<div style="margin-top:16px">'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>').join('')+'</div>';
+  html += '<div class="lgpd">Decisão da Surf sobre dados Arkeyva · o detalhe do motivo segue a política LGPD da Acanto.</div>';
   $('resCard').innerHTML=html; $('resCard').style.display='block';
 }
 
