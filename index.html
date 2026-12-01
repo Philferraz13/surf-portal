@@ -112,7 +112,7 @@
     </div>
     <div class="main">
       <div id="viewConsulta">
-        <h1>Consulta de risco</h1><div class="sub">Dados Arkeyva · via Acanto</div>
+        <h1>Consulta de risco</h1><div class="sub">Consulta de pessoas e empresas</div>
         <div class="tabs" id="tabs">
           <button class="tab on" data-t="motorista">Pessoa · CPF</button>
           <button class="tab" data-t="empresa">Empresa · CNPJ</button>
@@ -132,7 +132,7 @@
       </div>
     </div>
   </div>
-  <div class="foot">Surf · Consulta de risco · powered by Acanto · dados protegidos (LGPD)</div>
+  <div class="foot">Surf · Plataforma de Consulta · dados protegidos (LGPD)</div>
 </div></div>
 
 <script>
@@ -232,7 +232,7 @@ function renderResultado(res){
   // MODO-DADO (sem veredito): a Surf aplica o critério dela (crédito). A Acanto só organiza o dado.
   const pe = res.pessoa || null;
   const nome = (pe && pe.nome) || res.nome || null;
-  let html = '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados · Arkeyva via Acanto</div>';
+  let html = '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados</div>';
   // Identidade
   const docLabel = res.tipo==='empresa'?'CNPJ':'CPF';
   const rows=[];
@@ -330,7 +330,7 @@ function renderResultado(res){
       + '</div></div>';
   }
 
-  html += '<div class="disc">Dados organizados pela Acanto (fontes Arkeyva). <b>A decisão é da Surf</b> — este painel não emite aprovação/recusa. Uso restrito à finalidade contratada; tratamento conforme LGPD.</div>';
+  html += '<div class="disc"><b>A decisão é da Surf</b> — este painel organiza os dados e não emite aprovação/recusa. Uso restrito à finalidade contratada; tratamento conforme LGPD.</div>';
   $('resCard').innerHTML=html; $('resCard').style.display='block';
   // listeners da biometria opt-in (recriados a cada render)
   const _bt=$('bioToggle'); if(_bt) _bt.addEventListener('click',()=>{ const f=$('bioForm'); f.style.display = (f.style.display==='none'?'block':'none'); if(f.style.display==='block') $('bioTel').focus(); });
