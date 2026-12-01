@@ -328,8 +328,34 @@ function renderResultado(res){
     eh+='</div>'; html+=eh;
   }
 
+  // BIOMETRIA opt-in: só no CPF. Confirma que a pessoa é o titular (prova de vida + selfie × documento).
+  // Não dispara sozinha — precisa do telefone e da ação. Resultado assíncrono (aparece depois).
+  if(res.tipo!=='empresa' && res.documento){
+    html += '<div class="sec"><div class="sect">Biometria · identidade</div>'
+      + '<button class="biobtn" id="bioToggle">Confirmar identidade por biometria</button>'
+      + '<div id="bioForm" style="display:none;margin-top:12px">'
+      +   '<div style="font-size:12.5px;color:#55606f;margin-bottom:9px;line-height:1.5">A pessoa recebe um link por <b>WhatsApp/SMS</b>, faz a selfie com prova de vida, e o resultado (face confere com o CPF) aparece aqui quando ela concluir.</div>'
+      +   '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bioTel" placeholder="Telefone com DDD" style="flex:1;min-width:180px"><button class="qbtn" id="bioSend">Enviar link</button></div>'
+      +   '<div class="msg" id="bioMsg"></div>'
+      + '</div></div>';
+  }
+
   html += '<div class="disc">Dados organizados pela Acanto (fontes Arkeyva). <b>A decisão é da Surf</b> — este painel não emite aprovação/recusa. Uso restrito à finalidade contratada; tratamento conforme LGPD.</div>';
   $('resCard').innerHTML=html; $('resCard').style.display='block';
+  // listeners da biometria opt-in (recriados a cada render)
+  const _bt=$('bioToggle'); if(_bt) _bt.addEventListener('click',()=>{ const f=$('bioForm'); f.style.display = (f.style.display==='none'?'block':'none'); if(f.style.display==='block') $('bioTel').focus(); });
+  const _bs=$('bioSend'); if(_bs) _bs.addEventListener('click',()=>enviarBiometria(res.documento));
+  const _bi=$('bioTel'); if(_bi) _bi.addEventListener('keydown',(e)=>{ if(e.key==='Enter') enviarBiometria(res.documento); });
+}
+
+async function enviarBiometria(cpf){
+  const tel=($('bioTel').value||'').trim(); const msg=$('bioMsg'); msg.className='msg';
+  if(!tel){ msg.className='msg err'; msg.textContent='Informe o telefone com DDD.'; return; }
+  const btn=$('bioSend'); btn.disabled=true; btn.textContent='Enviando…';
+  const r=await api('/api/cadastro/biometria',{ method:'POST', body: JSON.stringify({ documento: cpf, telefone: tel }) });
+  btn.disabled=false; btn.textContent='Enviar link';
+  if(!r.ok){ msg.className='msg err'; msg.textContent=(r.data&&r.data.erro)||'Falha ao enviar o link.'; return; }
+  msg.className='msg ok'; msg.textContent='Link enviado por WhatsApp/SMS. O resultado da biometria aparece aqui quando a pessoa concluir.';
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
