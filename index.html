@@ -61,6 +61,16 @@
   .ctxt{font-size:13px;color:#3a4859;flex:1;min-width:150px}
   .disc{font-size:11px;color:#9aa4b3;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f6}
   .rtitle{font-size:16px;font-weight:700;margin-bottom:2px}.rsub{font-size:12px;color:#8795ab;margin-bottom:6px}
+  .procsum{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .pchip{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:8px}
+  .pchip.t{background:#fdecd2;color:#8a5712}.pchip.a{background:#eef1f6;color:#55606f}.pchip.n{background:#e3f3e6;color:#2f6b47}
+  .proc{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid #f4f6f9}.proc:first-of-type{border-top:0}
+  .pic{flex-shrink:0;width:16px;text-align:center;font-size:11px;margin-top:3px}
+  .proc.bad .pic{color:#C77C12}.proc.ok .pic{color:#9aa4b3}
+  .pbody{flex:1}.ptit{font-size:13px;color:#2b3a4e;font-weight:500;line-height:1.35}
+  .ppills{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+  .ppill{font-size:10.5px;font-weight:600;color:#55606f;background:#eef1f6;padding:2px 9px;border-radius:6px}
+  .ppill.warn{background:#fdecd2;color:#8a5712}
   table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   th{color:#9aa4b3;font-weight:600;text-align:left;padding:6px 0}td{padding:8px 0;border-top:1px solid #f1f4f8}
   /* login */
@@ -216,6 +226,7 @@ function decisao(s){ s=String(s||'').toLowerCase();
   return {cor:'#64748b',txt:'INDISPONÍVEL',pos:50,an:true}; }
 
 function fmtData(v){ if(!v) return v; const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('pt-BR'); }
+function idade(v){ if(!v) return null; const d=new Date(v); if(isNaN(d)) return null; const h=new Date(); let a=h.getFullYear()-d.getFullYear(); const m=h.getMonth()-d.getMonth(); if(m<0||(m===0&&h.getDate()<d.getDate())) a--; return (a>0&&a<120)?a:null; }
 
 function renderResultado(res){
   if(!res){ $('consMsg').className='msg err'; $('consMsg').textContent='Sem resposta.'; return; }
@@ -224,11 +235,15 @@ function renderResultado(res){
   const nome = (pe && pe.nome) || res.nome || null;
   let html = '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados · Arkeyva via Acanto</div>';
   // Identidade
+  const docLabel = res.tipo==='empresa'?'CNPJ':'CPF';
   const rows=[];
-  if(res.documento) rows.push(['Documento', res.documento]);
+  if(res.documento) rows.push([docLabel, res.documento]);
+  if(pe&&pe.nascimento) rows.push(['Nascimento', fmtData(pe.nascimento)+(idade(pe.nascimento)?(' · '+idade(pe.nascimento)+' anos'):'')]);
+  if(pe&&pe.rg) rows.push(['RG', pe.rg]);
+  if(pe&&pe.nome_mae) rows.push(['Nome da mãe', pe.nome_mae]);
   if(pe&&pe.cnh_categoria) rows.push(['CNH', pe.cnh_categoria+(pe.cnh_validade?(' · validade '+fmtData(pe.cnh_validade)):'')]);
+  if(pe&&pe.cpf_situacao) rows.push(['Situação do CPF', String(pe.cpf_situacao).replace(/^\w/,c=>c.toUpperCase())]);
   if(res.validade) rows.push(['Dados válidos até', fmtData(res.validade)]);
-  if(Array.isArray(res.fontes)&&res.fontes.length) rows.push(['Fontes consultadas', res.fontes.join(' · ')]);
   html += '<div class="sec" style="border-top:0;margin-top:6px;padding-top:0"><div class="sect">Identidade</div>'+rows.map(r=>'<div class="r"><span class="k">'+r[0]+'</span><span class="v">'+esc(String(r[1]))+'</span></div>').join('')+'</div>';
   // CRÉDITO — o que a Surf liga (chip pré-pago)
   if(pe&&pe.credito){
@@ -246,23 +261,23 @@ function renderResultado(res){
     html+='<div class="sec"><div class="sect">Antecedentes</div>'+sin.map(s=>'<div class="r"><span class="k">'+s[0]+'</span><span class="v"><span class="flag '+s[2]+'">'+esc(String(s[1]))+'</span></span></div>').join('')+'</div>';
   }
 
-  // DETALHE (pessoa): riscos estruturados + evidências — só vem quando o contrato libera (ver_detalhe).
-  if(res.detalhe){
-    const rk=Array.isArray(res.detalhe.riscos)?res.detalhe.riscos:[];
-    const ev=Array.isArray(res.detalhe.evidencias)?res.detalhe.evidencias:[];
-    if(rk.length){
-      html+='<div class="sec"><div class="sect">Processos e judicial</div>'+rk.map(r=>{
-        const bad=/reject|bloque|reprov/i.test(String(r.resultado||''))||/réu|reu|crime|restritiv|processo|protesto/i.test(String(r.texto||''));
-        const cls=bad?'bad':'ok'; const ic=bad?'⚠':'✓';
-        return '<div class="risco '+cls+'"><span>'+ic+'</span><span>'+esc(r.texto||r.dimensao)+'</span></div>';
-      }).join('')+'</div>';
-    }
-    if(ev.length){
-      html+='<div class="sec"><div class="sect">Evidências consultadas</div>'+ev.map(e=>{
-        const m=String(e).match(/^\s*\[([^\]]+)\]\s*(.*)$/); const ft=m?m[1]:''; const tx=m?m[2]:String(e);
-        const bad=/réu|reu|crime|medida|restritiv|protesto|mandado|processo/i.test(tx);
-        return '<div class="ev"><span class="ic" style="color:'+(bad?'#b45309':'#16A34A')+'">'+(bad?'•':'✓')+'</span>'+(ft?'<span class="ft">'+esc(ft)+'</span>':'')+'<span>'+esc(tx)+'</span></div>';
-      }).join('')+'</div>';
+  // PROCESSOS E REGISTROS (pessoa): lista limpa a partir das evidências judiciais. Sem tag de fonte, sem
+  // texto de veredito (modo-dado). Parseia "(papel, status)" em pílulas e resume em tramitação × arquivado.
+  if(res.detalhe && Array.isArray(res.detalhe.evidencias)){
+    const procs = res.detalhe.evidencias.map(e=>{
+      const m=String(e).match(/^\s*\[([^\]]+)\]\s*(.*)$/); return { ft:(m?m[1]:'').toLowerCase(), tx:(m?m[2]:String(e)) };
+    }).filter(x=> /tj|antecedent|mandado|criminal/.test(x.ft));
+    if(procs.length){
+      let emTram=0, arq=0;
+      const linhas = procs.map(x=>{
+        const mm=x.tx.match(/^(.*?)\s*\(([^,)]+)(?:,\s*([^)]+))?\)\s*$/);
+        const titulo=mm?mm[1].trim():x.tx; const papel=mm?mm[2].trim():''; const status=mm?(mm[3]||'').trim():'';
+        const tram=/tramita/i.test(status); if(tram) emTram++; else if(/arquiv/i.test(status)) arq++;
+        const pills=(papel?'<span class="ppill">'+esc(papel.toLowerCase())+'</span>':'')+(status?'<span class="ppill '+(tram?'warn':'')+'">'+esc(status.toLowerCase())+'</span>':'');
+        return '<div class="proc '+(tram?'bad':'ok')+'"><span class="pic">'+(tram?'●':'○')+'</span><div class="pbody"><div class="ptit">'+esc(titulo)+'</div>'+(pills?'<div class="ppills">'+pills+'</div>':'')+'</div></div>';
+      }).join('');
+      const sum='<div class="procsum"><span class="pchip '+(emTram?'t':'n')+'">'+procs.length+' processo'+(procs.length>1?'s':'')+'</span>'+(emTram?'<span class="pchip t">'+emTram+' em tramitação</span>':'')+(arq?'<span class="pchip a">'+arq+' arquivado'+(arq>1?'s':'')+'</span>':'')+'</div>';
+      html+='<div class="sec"><div class="sect">Processos e registros</div>'+sum+linhas+'</div>';
     }
   }
 
