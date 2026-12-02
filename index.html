@@ -91,15 +91,25 @@
   .login{max-width:360px;margin:60px auto;padding:30px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 20px 50px -28px rgba(15,39,66,.3)}
   .login h2{font-size:19px;margin-bottom:4px}.login p{font-size:12.5px;color:#8795ab;margin-bottom:18px}
   .login input{margin-bottom:10px}
+  .loglogo{text-align:center;font-weight:700;font-size:42px;letter-spacing:-1px;color:#1746D4;line-height:1}
+  .logtag{text-align:center;font-size:13px;color:#8795ab;margin-top:5px;margin-bottom:24px;letter-spacing:.2px}
+  .pwrap{position:relative;margin-bottom:4px}.pwrap input{margin-bottom:0;padding-right:72px}
+  .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#1746D4;font-size:12px;font-weight:600;background:none;border:0;padding:4px 6px}
+  .forgot{text-align:right;margin:6px 2px 14px}.forgot a{font-size:12px;color:#1746D4;cursor:pointer}.forgot a:hover{text-decoration:underline}
   .brandbar{height:6px;background:linear-gradient(100deg,#1746D4,#22C3E6);border-radius:16px 16px 0 0;margin:-30px -30px 22px}
   .foot{font-size:11px;color:#9aa4b3;text-align:center;padding:12px;background:#F7F9FC;border-top:1px solid #eef1f6}
 </style></head><body>
 
 <div id="loginView">
   <div class="login"><div class="brandbar"></div>
-    <h2>surf · Consulta de risco</h2><p>Acesse com seu login.</p>
+    <div class="loglogo">surf</div>
+    <div class="logtag">Plataforma de Consulta</div>
     <input id="email" type="email" placeholder="e-mail" autocomplete="username">
-    <input id="senha" type="password" placeholder="senha" autocomplete="current-password">
+    <div class="pwrap">
+      <input id="senha" type="password" placeholder="senha" autocomplete="current-password">
+      <button type="button" class="eye" id="eye">mostrar</button>
+    </div>
+    <div class="forgot"><a id="btnForgot">Esqueci minha senha</a></div>
     <button class="qbtn" id="btnLogin" style="width:100%">Entrar</button>
     <div class="msg err" id="loginMsg"></div>
   </div>
@@ -160,6 +170,18 @@ async function api(path, opts){ opts = Object.assign({}, opts||{}); opts.headers
 // ---- login ----
 $('btnLogin').addEventListener('click', entrar);
 $('senha').addEventListener('keydown', (e)=>{ if(e.key==='Enter') entrar(); });
+// mostrar/ocultar senha
+$('eye').addEventListener('click', ()=>{ const s=$('senha'); const mostrar = s.type==='password'; s.type = mostrar?'text':'password'; $('eye').textContent = mostrar?'ocultar':'mostrar'; s.focus(); });
+// recuperação de senha
+$('btnForgot').addEventListener('click', async ()=>{
+  const email=$('email').value.trim();
+  if(!email){ $('loginMsg').className='msg err'; $('loginMsg').textContent='Digite seu e-mail acima para receber o link de recuperação.'; return; }
+  $('btnForgot').textContent='Enviando…';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  $('btnForgot').textContent='Esqueci minha senha';
+  if(error){ $('loginMsg').className='msg err'; $('loginMsg').textContent='Não foi possível enviar. Confira o e-mail e tente de novo.'; return; }
+  $('loginMsg').className='msg ok'; $('loginMsg').textContent='Link de recuperação enviado para o seu e-mail.';
+});
 async function entrar(){
   const email=$('email').value.trim(), senha=$('senha').value;
   $('loginMsg').textContent='';
