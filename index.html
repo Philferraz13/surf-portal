@@ -342,7 +342,11 @@ function renderResultado(res, processando){
     $('resCard').style.display='block'; return;
   }
   const nome = (pe && pe.nome) || res.nome || null;
-  let html = (processando?'<div class="aguardbanner">'+_MINISURF+'Reunindo mais dados das fontes — chegando mais em instantes.</div>':'')
+  const faltaCredito = !!(pe && !pe.credito);
+  const bannerTxt = faltaCredito
+    ? 'Consulta ainda em andamento — <b>crédito/financeiro</b> a caminho. Identidade, antecedentes e judicial já prontos.'
+    : 'Consulta ainda em andamento — reunindo os últimos dados das fontes.';
+  let html = (processando?'<div class="aguardbanner">'+_MINISURF+'<span>'+bannerTxt+'</span></div>':'')
     + '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados</div>';
   // Identidade
   const docLabel = res.tipo==='empresa'?'CNPJ':'CPF';
@@ -397,9 +401,33 @@ function renderResultado(res, processando){
     html+='<div class="sec"><div class="sect">Antecedentes</div>'+sin.map(s=>'<div class="r"><span class="k">'+s[0]+'</span><span class="v"><span class="flag '+s[2]+'">'+esc(String(s[1]))+'</span></span></div>').join('')+'</div>';
   }
 
-  // PROCESSOS E REGISTROS (pessoa): lista limpa a partir das evidências judiciais. Sem tag de fonte, sem
-  // texto de veredito (modo-dado). Parseia "(papel, status)" em pílulas e resume em tramitação × arquivado.
-  if(res.detalhe && Array.isArray(res.detalhe.evidencias)){
+  // PROCESSOS JUDICIAIS (TJ) — lista detalhada: classe, área, status, tribunal, parte contrária, ano, nº.
+  if(pe&&pe.processos){
+    const pj=pe.processos; const lst=Array.isArray(pj.lista)?pj.lista:[]; const cont=pj.contagem||{};
+    let emTram=0,arq=0; lst.forEach(p=>{ if(/tramita|recurso|grau/i.test(p.status||''))emTram++; else if(/arquiv/i.test(p.status||''))arq++; });
+    const total=pj.total!=null?pj.total:lst.length;
+    const chips=['<span class="pchip '+(total?'t':'n')+'">'+total+' processo'+(total!=1?'s':'')+'</span>'];
+    if(cont.CRIMINAL) chips.push('<span class="pchip t">'+cont.CRIMINAL+' criminal'+(cont.CRIMINAL>1?'is':'')+'</span>');
+    if(cont.CIVEL) chips.push('<span class="pchip a">'+cont.CIVEL+' cível</span>');
+    if(emTram) chips.push('<span class="pchip t">'+emTram+' em tramitação</span>');
+    if(arq) chips.push('<span class="pchip n">'+arq+' arquivado'+(arq>1?'s':'')+'</span>');
+    const linhas=lst.map(p=>{
+      const tram=/tramita|recurso|grau/i.test(p.status||'');
+      const titulo=p.classe||p.ramo||'Processo judicial';
+      const outra=Array.isArray(p.partes)?((p.partes.find(x=>x.nome && x.nome.toUpperCase()!==String(nome||'').toUpperCase())||{}).nome||null):null;
+      const pills=[];
+      if(p.area&&p.area!=='NAO_INFORMADA') pills.push('<span class="ppill warn">'+esc(String(p.area).toLowerCase())+'</span>');
+      if(p.status) pills.push('<span class="ppill '+(tram?'warn':'')+'">'+esc(String(p.status).toLowerCase())+'</span>');
+      if(p.tribunal) pills.push('<span class="ppill">'+esc(p.tribunal)+'</span>');
+      if(outra) pills.push('<span class="ppill">'+esc(outra)+'</span>');
+      if(p.distribuicao) pills.push('<span class="ppill">'+esc(String(p.distribuicao).slice(0,4))+'</span>');
+      if(p.numero) pills.push('<span class="ppill">nº '+esc(p.numero)+'</span>');
+      return '<div class="proc '+(tram?'bad':'ok')+'"><span class="pic">'+(tram?'●':'○')+'</span><div class="pbody"><div class="ptit">'+esc(titulo)+'</div><div class="ppills">'+pills.join('')+'</div></div></div>';
+    }).join('');
+    html+='<div class="sec"><div class="sect">Processos judiciais</div><div class="procsum">'+chips.join('')+'</div>'+linhas+'</div>';
+  }
+  // PROCESSOS E REGISTROS (fallback): lista a partir das evidências judiciais, se não veio o TJ estruturado.
+  else if(res.detalhe && Array.isArray(res.detalhe.evidencias)){
     const procs = res.detalhe.evidencias.map(e=>{
       const m=String(e).match(/^\s*\[([^\]]+)\]\s*(.*)$/); return { ft:(m?m[1]:'').toLowerCase(), tx:(m?m[2]:String(e)) };
     }).filter(x=> /tj|antecedent|mandado|criminal/.test(x.ft));
