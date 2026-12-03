@@ -53,6 +53,11 @@
   .soc.rest{background:#fdf2f0;border-radius:8px;padding:9px 11px}
   .minibtn{font-size:11px;font-weight:600;color:#1746D4;background:#eaf2ff;border:1px solid #cdddf7;border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap}
   .minibtn:hover{background:#dbe9ff}
+  .boardbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 34px;border:0;border-radius:50%/50%;cursor:pointer;font-size:11.5px;font-weight:700;color:#0b3b66;background:linear-gradient(180deg,#9fe6ff,#45b2ef);box-shadow:0 5px 14px -6px rgba(23,70,212,.55);white-space:nowrap}
+  .boardbtn::before{content:"";position:absolute;left:9px;top:50%;width:14px;height:2px;transform:translateY(-50%);background:rgba(255,255,255,.75);border-radius:2px;box-shadow:12px 0 0 rgba(255,255,255,.4)}
+  .boardbtn::after{content:"";position:absolute;right:9px;top:50%;width:14px;height:2px;transform:translateY(-50%);background:rgba(255,255,255,.75);border-radius:2px;box-shadow:-12px 0 0 rgba(255,255,255,.4)}
+  .boardbtn:hover{filter:brightness(1.05)}
+  .boardbtn:disabled{opacity:.6;cursor:default}
   .flag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;margin-left:auto}
   .flag.r{background:#fde4e0;color:#b91c1c}.flag.g{background:#e3f3e6;color:#2f6b47}.flag.w{background:#fdecd2;color:#8a5712}
   .credito{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:12px;flex-wrap:wrap}
@@ -158,7 +163,7 @@
             <input id="doc" placeholder="Digite o CPF">
             <button class="qbtn" id="btnConsultar">Consultar</button>
           </div>
-          <div id="ocrRow" style="margin-top:9px"><button class="minibtn" id="btnOcr" style="padding:8px 14px;font-size:12px">Ler CPF por foto do documento</button><input type="file" id="ocrFile" accept="image/*" capture="environment" style="display:none"></div>
+          <div id="ocrRow" style="margin-top:11px;display:none"><button class="boardbtn" id="btnOcr">Ler CPF por foto do documento</button><input type="file" id="ocrFile" accept="image/*" capture="environment" style="display:none"></div>
           <div class="msg" id="consMsg"></div>
         </div>
         <div class="card" id="resCard"></div>
@@ -257,6 +262,7 @@ function fmtCNPJ(d){ d=d.slice(0,14); let o=d; if(d.length>2)o=d.slice(0,2)+'.'+
 function mascaraDoc(){ const d=$('doc').value.replace(/\D/g,''); $('doc').value = tipo==='empresa'?fmtCNPJ(d):fmtCPF(d); }
 $('doc').addEventListener('input', mascaraDoc);
 $('doc').setAttribute('inputmode','numeric');
+if($('ocrRow')) $('ocrRow').style.display = (tipo==='empresa')?'none':'block';
 function fmtDocMask(d){ d=String(d||'').replace(/\D/g,''); return d.length>11?fmtCNPJ(d):fmtCPF(d); }
 function consultarDoc(doc){ const d=String(doc||'').replace(/\D/g,''); if(!d) return; const t=d.length>11?'empresa':'motorista'; const tb=document.querySelector('.tab[data-t="'+t+'"]'); if(tb) tb.click(); $('doc').value=fmtDocMask(d); try{ document.getElementById('viewConsulta').scrollIntoView({behavior:'smooth'}); }catch(e){} consultar(); }
 // OCR: ler CPF da CNH/documento por foto
