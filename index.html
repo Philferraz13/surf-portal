@@ -292,23 +292,25 @@ async function consultar(){
     if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
     let res = r.data;
     $('resCard').innerHTML=cenaSurf(); $('resCard').style.display='block';
-    // poll: aguarda o bloco esperado aparecer. Fontes de empresa/crédito são assíncronas e às vezes lentas.
-    const falta=(x)=> !x || x.situacao==='pendente' || x.status==='pendente' || (tipo==='empresa' && !x.empresa) || (tipo!=='empresa' && !x.pessoa);
+    // poll: mostra o surfista SÓ até a identidade chegar (pessoa/empresa). Financeiro é não-bloqueante p/ Surf
+    // (dado regulado, mais lento) — não trava a tela esperando ele. (2026-12-03)
+    const temDados=(x)=> !!(x && (tipo==='empresa' ? x.empresa : x.pessoa));
+    const incompleto=(x)=> !x || x.status==='pendente' || x.status==='parcial' || x.situacao==='pendente';
     const pid = res && res.pesquisa_id;
     let tentativas=0;
-    while(res && pid && falta(res) && tentativas<40){
+    while(res && pid && !temDados(res) && tentativas<40){
       await new Promise(s=>setTimeout(s,2000)); tentativas++;
       const p = await api('/api/cadastro/pesquisa/'+pid);
       if(p.ok) res=p.data;
     }
-    renderResultado(res, falta(res));
-    // RE-TENTATIVA EM BACKGROUND: se ainda falta, segue checando e atualiza o card quando o dado chegar —
-    // nunca deixa preso na ampulheta/surfista mesmo quando a fonte demora. (2026-12-03)
-    if(pid && falta(res)){
+    renderResultado(res, incompleto(res));
+    // BACKGROUND: já mostrando a identidade, segue preenchendo (financeiro/crédito) quando chegar. (2026-12-03)
+    if(pid && incompleto(res)){
       let bg=0; const timer=setInterval(async ()=>{ bg++;
         const p = await api('/api/cadastro/pesquisa/'+pid);
-        if(p.ok){ res=p.data; renderResultado(res, falta(res)); }
-        if(!falta(res) || bg>40) clearInterval(timer);
+        if(p.ok){ res=p.data; renderResultado(res, incompleto(res)); }
+        if(!incompleto(res)){ clearInterval(timer); }
+        else if(bg>60){ renderResultado(res, false); clearInterval(timer); }
       }, 3000);
     }
   }catch(e){ $('consMsg').className='msg err'; $('consMsg').textContent=String(e.message||e); }
