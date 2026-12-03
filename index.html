@@ -244,6 +244,13 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   $('doc').value=''; $('consMsg').textContent=''; $('resCard').style.display='none';
 }));
 
+// ---- máscara CPF/CNPJ conforme a aba ----
+function fmtCPF(d){ d=d.slice(0,11); let o=d; if(d.length>3)o=d.slice(0,3)+'.'+d.slice(3); if(d.length>6)o=d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6); if(d.length>9)o=d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9); return o; }
+function fmtCNPJ(d){ d=d.slice(0,14); let o=d; if(d.length>2)o=d.slice(0,2)+'.'+d.slice(2); if(d.length>5)o=d.slice(0,2)+'.'+d.slice(2,5)+'.'+d.slice(5); if(d.length>8)o=d.slice(0,2)+'.'+d.slice(2,5)+'.'+d.slice(5,8)+'/'+d.slice(8); if(d.length>12)o=d.slice(0,2)+'.'+d.slice(2,5)+'.'+d.slice(5,8)+'/'+d.slice(8,12)+'-'+d.slice(12); return o; }
+function mascaraDoc(){ const d=$('doc').value.replace(/\D/g,''); $('doc').value = tipo==='empresa'?fmtCNPJ(d):fmtCPF(d); }
+$('doc').addEventListener('input', mascaraDoc);
+$('doc').setAttribute('inputmode','numeric');
+
 // ---- consulta ----
 $('btnConsultar').addEventListener('click', consultar);
 async function consultar(){
@@ -252,7 +259,7 @@ async function consultar(){
   if(!doc){ $('consMsg').className='msg err'; $('consMsg').textContent='Informe o documento.'; return; }
   $('btnConsultar').disabled=true; $('btnConsultar').textContent='Consultando…';
   try{
-    const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc }) });
+    const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc.replace(/\D/g,'') }) });
     if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
     let res = r.data;
     $('resCard').innerHTML=cenaSurf(); $('resCard').style.display='block';
