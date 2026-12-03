@@ -69,17 +69,18 @@
   .sscore span{font-size:10px;color:#8795ab;text-transform:uppercase;letter-spacing:.05em}
   .disc{font-size:11px;color:#9aa4b3;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f6}
   .surfscene{border-radius:12px;overflow:hidden;border:1px solid #e3e8f0}
-  .ocean{position:relative;height:150px;background:linear-gradient(180deg,#eaf4ff 0%,#cfe8fb 44%,#1F8FD8 45%,#1746D4 100%);overflow:hidden}
-  .sun{position:absolute;top:18px;right:34px;width:26px;height:26px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 6px rgba(255,211,107,.25)}
-  .cloud{position:absolute;top:26px;left:44px;width:36px;height:12px;background:#fff;border-radius:9px;opacity:.85;animation:cloud 9s linear infinite}
-  @keyframes cloud{from{transform:translateX(-8px)}to{transform:translateX(36px)}}
-  .wv{position:absolute;left:-50%;bottom:0;width:200%;height:72px}.wv1{animation:drift 3.4s linear infinite}.wv2{animation:drift 2.2s linear infinite}
-  @keyframes drift{to{transform:translateX(25%)}}
-  .foam{position:absolute;bottom:42px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.9)}
-  .fa{left:24%;animation:foam 2.3s ease-in infinite}.fb{left:58%;animation:foam 2.3s ease-in .7s infinite}.fc{left:80%;animation:foam 2.3s ease-in 1.4s infinite}
-  @keyframes foam{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-28px) scale(1);opacity:0}}
-  .surfer{position:absolute;left:44%;bottom:44px;width:80px;height:80px;transform-origin:bottom center;animation:ride 2.6s ease-in-out infinite}
-  @keyframes ride{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+  .ocean{position:relative;height:180px;background:linear-gradient(180deg,#eaf4ff 0%,#cfe8fb 50%,#9ccdf2 51%,#4ca3e6 100%);overflow:hidden}
+  .sun{position:absolute;top:20px;right:40px;width:28px;height:28px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 7px rgba(255,211,107,.25)}
+  .cloud{position:absolute;top:28px;left:46px;width:38px;height:12px;background:#fff;border-radius:9px;opacity:.85;animation:cloud 9s linear infinite}
+  @keyframes cloud{from{transform:translateX(-8px)}to{transform:translateX(40px)}}
+  .wv{position:absolute;left:-30%;bottom:0;width:160%;height:120px}
+  .wvback{animation:drift 7s linear infinite;opacity:.55}.wvmain{animation:drift 4.5s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(18%)}}
+  .foam{position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.95)}
+  .fa{left:30%;bottom:70px;animation:foam 2.3s ease-in infinite}.fb{left:60%;bottom:58px;animation:foam 2.3s ease-in .8s infinite}.fc{left:46%;bottom:80px;animation:foam 2.3s ease-in 1.5s infinite}
+  @keyframes foam{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-30px) scale(1);opacity:0}}
+  .surfer{position:absolute;left:43%;bottom:70px;width:86px;height:86px;transform-origin:bottom center;animation:ride 2.4s ease-in-out infinite}
+  @keyframes ride{0%{transform:translate(-6px,6px) rotate(-14deg)}50%{transform:translate(4px,-10px) rotate(10deg)}100%{transform:translate(-6px,6px) rotate(-14deg)}}
   .aguardtxt{padding:15px 16px;text-align:center}.aguardtxt b{font-size:14px;color:#0E2440}.aguardtxt p{font-size:12.5px;color:#8795ab;margin-top:3px;line-height:1.5}
   .dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:#1746D4;margin:0 2px;animation:bl 1.2s infinite}
   .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
@@ -182,8 +183,8 @@ const $ = (id) => document.getElementById(id);
 const _SURFER = '<svg class="surfer" viewBox="0 0 86 86"><g transform="rotate(-9 43 74)"><rect x="12" y="70" width="62" height="10" rx="5" fill="#FF9F45"/><rect x="12" y="74" width="62" height="2" rx="1" fill="#fff" opacity=".8"/></g><path d="M54 71 L57 56 L46 49" fill="none" stroke="#123a78" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 71 L30 55 L43 49" fill="none" stroke="#1b58b0" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 51 L48 31" fill="none" stroke="#123a78" stroke-width="10" stroke-linecap="round"/><path d="M47 34 L30 40" fill="none" stroke="#1b58b0" stroke-width="6" stroke-linecap="round"/><path d="M48 33 L65 22" fill="none" stroke="#123a78" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="23" r="9" fill="#f3c88f"/><path d="M41 21 Q50 9 59 21 Q57 15 50 15 Q43 15 41 21 Z" fill="#4a3420"/><path d="M46 25.5 Q50 28.5 54 25.5" fill="none" stroke="#9a5a28" stroke-width="1.5" stroke-linecap="round"/><circle cx="47.5" cy="22" r="1" fill="#3a2410"/><circle cx="52.5" cy="22" r="1" fill="#3a2410"/></svg>';
 const _MINISURF = '<svg class="msurf" viewBox="0 0 28 24"><path d="M1 20 Q7 22 13 20 Q20 17 27 21 Q22 13 14 16 Q7 18 1 20 Z" fill="#1746D4" opacity=".8"/><g class="mtrick"><ellipse cx="14" cy="17" rx="8" ry="1.7" fill="#FF9F45"/><path d="M11 16.5 L13 11 L16 12 L18 16.5" fill="none" stroke="#123a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12 L15 6" stroke="#123a78" stroke-width="2.3" stroke-linecap="round"/><path d="M15 8 L9 5 M15 8 L21 4" stroke="#123a78" stroke-width="1.9" stroke-linecap="round"/><circle cx="15.3" cy="5" r="2.7" fill="#f3c88f"/></g></svg>';
 function cenaSurf(){ return '<div class="surfscene"><div class="ocean"><div class="sun"></div><div class="cloud"></div>'
-  +'<svg class="wv wv2" viewBox="0 0 400 72" preserveAspectRatio="none"><path d="M0 40 Q50 12 100 34 T200 34 T300 30 T400 38 V72 H0 Z" fill="#2f6fe0" opacity=".55"/></svg>'
-  +'<svg class="wv wv1" viewBox="0 0 400 72" preserveAspectRatio="none"><path d="M0 48 Q50 22 100 44 T200 42 T300 40 T400 46 V72 H0 Z" fill="#1746D4"/></svg>'
+  +'<svg class="wv wvback" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 70 Q60 30 130 52 Q190 70 250 44 Q320 18 400 50 V120 H0 Z" fill="#2f6fe0"/></svg>'
+  +'<svg class="wv wvmain" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 86 Q70 84 120 60 Q160 42 196 56 Q214 63 236 50 Q250 42 260 52 Q252 60 262 66 Q300 40 400 66 V120 H0 Z" fill="#1746D4"/><path d="M0 86 Q70 84 120 60 Q160 42 196 56 Q214 63 236 50 Q250 42 260 52" fill="none" stroke="#dcefff" stroke-width="4" stroke-linecap="round"/><path d="M236 50 Q250 42 260 52 Q252 60 262 66 Q258 56 248 58 Q240 60 236 50 Z" fill="#eaf5ff"/></svg>'
   +'<span class="foam fa"></span><span class="foam fb"></span><span class="foam fc"></span>'+_SURFER
   +'</div><div class="aguardtxt"><b>Reunindo os dados das fontes…</b><p>Pegando a onda da identidade, crédito e judicial <span class="dots"><span></span><span></span><span></span></span></p></div></div>'; }
 async function api(path, opts){
@@ -246,6 +247,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   tipo=b.getAttribute('data-t');
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
   $('doc').placeholder = tipo==='empresa'?'Digite o CNPJ':'Digite o CPF';
+  if($('ocrRow')) $('ocrRow').style.display = (tipo==='empresa')?'none':'block';
   $('doc').value=''; $('consMsg').textContent=''; $('resCard').style.display='none';
 }));
 
@@ -257,6 +259,18 @@ $('doc').addEventListener('input', mascaraDoc);
 $('doc').setAttribute('inputmode','numeric');
 function fmtDocMask(d){ d=String(d||'').replace(/\D/g,''); return d.length>11?fmtCNPJ(d):fmtCPF(d); }
 function consultarDoc(doc){ const d=String(doc||'').replace(/\D/g,''); if(!d) return; const t=d.length>11?'empresa':'motorista'; const tb=document.querySelector('.tab[data-t="'+t+'"]'); if(tb) tb.click(); $('doc').value=fmtDocMask(d); try{ document.getElementById('viewConsulta').scrollIntoView({behavior:'smooth'}); }catch(e){} consultar(); }
+// OCR: ler CPF da CNH/documento por foto
+$('btnOcr').addEventListener('click', ()=> $('ocrFile').click());
+$('ocrFile').addEventListener('change', (e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=async ()=>{ e.target.value=''; $('consMsg').className='msg'; $('consMsg').textContent='Lendo o documento…'; $('btnOcr').disabled=true;
+  const r=await api('/api/cadastro/ocr-cnh',{method:'POST',body:JSON.stringify({imagem:rd.result})});
+  $('btnOcr').disabled=false;
+  const cpf=(r.ok&&r.data&&r.data.campos)?String(r.data.campos.cpf||'').replace(/\D/g,''):'';
+  if(!cpf){ $('consMsg').className='msg err'; $('consMsg').textContent=(r.data&&r.data.erro)||'Não consegui ler o CPF do documento. Tente uma foto mais nítida.'; return; }
+  const tb=document.querySelector('.tab[data-t="motorista"]'); if(tb&&tipo!=='motorista') tb.click();
+  $('doc').value=fmtCPF(cpf);
+  $('consMsg').className='msg ok'; $('consMsg').textContent='CPF lido: '+fmtCPF(cpf)+(r.data.campos.nome?(' · '+r.data.campos.nome):'');
+  consultar();
+}; rd.readAsDataURL(f); });
 
 // ---- consulta ----
 $('btnConsultar').addEventListener('click', consultar);
