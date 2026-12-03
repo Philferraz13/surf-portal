@@ -66,12 +66,26 @@
   .sscore b{display:block;font-size:19px;font-weight:800;color:#1746D4}
   .sscore span{font-size:10px;color:#8795ab;text-transform:uppercase;letter-spacing:.05em}
   .disc{font-size:11px;color:#9aa4b3;margin-top:14px;padding-top:12px;border-top:1px solid #eef1f6}
-  .aguard{display:flex;gap:16px;align-items:center;padding:10px 4px}
-  .amp{font-size:34px;line-height:1;flex-shrink:0;animation:flip 1.8s ease-in-out infinite;display:inline-block}
-  @keyframes flip{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
-  .aguardtxt b{font-size:14px;color:#0E2440}.aguardtxt p{font-size:12.5px;color:#8795ab;margin-top:4px;line-height:1.5}
-  .aguardbanner{display:flex;gap:9px;align-items:center;background:#fdf7ec;border:1px solid #efd9b0;border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:12.5px;color:#8a5712;font-weight:500}
-  .aguardbanner .amp{font-size:17px}
+  .surfscene{border-radius:12px;overflow:hidden;border:1px solid #e3e8f0}
+  .ocean{position:relative;height:150px;background:linear-gradient(180deg,#eaf4ff 0%,#cfe8fb 44%,#1F8FD8 45%,#1746D4 100%);overflow:hidden}
+  .sun{position:absolute;top:18px;right:34px;width:26px;height:26px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 6px rgba(255,211,107,.25)}
+  .cloud{position:absolute;top:26px;left:44px;width:36px;height:12px;background:#fff;border-radius:9px;opacity:.85;animation:cloud 9s linear infinite}
+  @keyframes cloud{from{transform:translateX(-8px)}to{transform:translateX(36px)}}
+  .wv{position:absolute;left:-50%;bottom:0;width:200%;height:72px}.wv1{animation:drift 3.4s linear infinite}.wv2{animation:drift 2.2s linear infinite}
+  @keyframes drift{to{transform:translateX(25%)}}
+  .foam{position:absolute;bottom:42px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.9)}
+  .fa{left:24%;animation:foam 2.3s ease-in infinite}.fb{left:58%;animation:foam 2.3s ease-in .7s infinite}.fc{left:80%;animation:foam 2.3s ease-in 1.4s infinite}
+  @keyframes foam{0%{transform:translateY(0) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-28px) scale(1);opacity:0}}
+  .surfer{position:absolute;left:44%;bottom:44px;width:80px;height:80px;transform-origin:bottom center;animation:ride 2.6s ease-in-out infinite}
+  @keyframes ride{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+  .aguardtxt{padding:15px 16px;text-align:center}.aguardtxt b{font-size:14px;color:#0E2440}.aguardtxt p{font-size:12.5px;color:#8795ab;margin-top:3px;line-height:1.5}
+  .dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:#1746D4;margin:0 2px;animation:bl 1.2s infinite}
+  .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .aguardbanner{display:flex;gap:9px;align-items:center;background:#eaf2ff;border:1px solid #cdddf7;border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:12.5px;color:#1746D4;font-weight:500}
+  .msurf{width:26px;height:22px;flex-shrink:0}
+  .mtrick{transform-origin:14px 18px;animation:carve 1.5s ease-in-out infinite}
+  @keyframes carve{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
   .biobtn{background:#0E2440;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:600;cursor:pointer}
   .biobtn:hover{background:#1a3356}
   .rtitle{font-size:16px;font-weight:700;margin-bottom:2px}.rsub{font-size:12px;color:#8795ab;margin-bottom:6px}
