@@ -456,6 +456,11 @@ function renderResultado(res, processando){
         ph+='<div style="font-size:11px;color:#8795ab;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px">Negativação por credor</div>';
         ph+=apont.map(a=>'<div class="proc bad"><span class="pic">●</span><div class="pbody"><div class="ptit">'+esc(a.credor||'Credor')+(a.valor!=null?(' · '+fmtMoeda(a.valor)):'')+'</div>'+((a.status||a.data)?'<div class="ppills">'+(a.status?'<span class="ppill warn">'+esc(a.status)+'</span>':'')+(a.data?'<span class="ppill">'+esc(a.data)+'</span>':'')+'</div>':'')+'</div></div>').join('');
       }
+      const acoes=Array.isArray(e.acoes)?e.acoes:[];
+      if(acoes.length){
+        ph+='<div style="font-size:11px;color:#8795ab;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px">Ações judiciais</div>';
+        ph+=acoes.map(a=>{const pills=[];if(a.tipo)pills.push('<span class="ppill warn">'+esc(a.tipo)+'</span>');if(a.autor)pills.push('<span class="ppill">Autor: '+esc(a.autor)+'</span>');if(a.comarca)pills.push('<span class="ppill">'+esc(a.comarca)+(a.forum?(' · '+esc(a.forum)):'')+'</span>');if(a.distribuido)pills.push('<span class="ppill">distribuído '+esc(a.distribuido)+'</span>');if(a.numero)pills.push('<span class="ppill">nº '+esc(a.numero)+'</span>');return '<div class="proc bad"><span class="pic">●</span><div class="pbody"><div class="ptit">'+esc(fmtMoeda(a.valor)||a.tipo||'Ação judicial')+'</div>'+(pills.length?'<div class="ppills">'+pills.join('')+'</div>':'')+'</div></div>';}).join('');
+      }
       ph+='</div>'; html+=ph;
     }
     // 4) Quadro societário
