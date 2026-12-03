@@ -272,6 +272,7 @@ $('doc').addEventListener('input', mascaraDoc);
 $('doc').setAttribute('inputmode','numeric');
 if($('ocrRow')) $('ocrRow').style.display = (tipo==='empresa')?'none':'block';
 function fmtDocMask(d){ d=String(d||'').replace(/\D/g,''); return d.length>11?fmtCNPJ(d):fmtCPF(d); }
+function fmtTel(v){ let d=String(v||'').replace(/\D/g,'').slice(0,11); if(!d) return ''; if(d.length<=2) return '('+d; if(d.length<=6) return '('+d.slice(0,2)+') '+d.slice(2); if(d.length<=10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); }
 function consultarDoc(doc){ const d=String(doc||'').replace(/\D/g,''); if(!d) return; const t=d.length>11?'empresa':'motorista'; const tb=document.querySelector('.tab[data-t="'+t+'"]'); if(tb) tb.click(); $('doc').value=fmtDocMask(d); try{ document.getElementById('viewConsulta').scrollIntoView({behavior:'smooth'}); }catch(e){} consultar(); }
 // OCR: ler CPF da CNH/documento por foto
 $('btnOcr').addEventListener('click', ()=> $('ocrFile').click());
@@ -518,7 +519,7 @@ function renderResultado(res, processando){
       + '<button class="biobtn" id="bioToggle">Confirmar identidade por biometria</button>'
       + '<div id="bioForm" style="display:none;margin-top:12px">'
       +   '<div style="font-size:12.5px;color:#55606f;margin-bottom:9px;line-height:1.5">A pessoa recebe um link por <b>WhatsApp/SMS</b>, faz a selfie com prova de vida, e o resultado (face confere com o CPF) aparece aqui quando ela concluir.</div>'
-      +   '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bioTel" placeholder="Telefone com DDD" style="flex:1;min-width:180px"><button class="qbtn" id="bioSend">Enviar link</button></div>'
+      +   '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bioTel" inputmode="numeric" placeholder="(11) 98314-8888" style="flex:1;min-width:180px"><button class="qbtn" id="bioSend">Enviar link</button></div>'
       +   '<div class="msg" id="bioMsg"></div>'
       + '</div></div>';
   }
@@ -528,12 +529,12 @@ function renderResultado(res, processando){
   // listeners da biometria opt-in (recriados a cada render)
   const _bt=$('bioToggle'); if(_bt) _bt.addEventListener('click',()=>{ const f=$('bioForm'); f.style.display = (f.style.display==='none'?'block':'none'); _bioAberto = (f.style.display==='block'); if(_bioAberto) $('bioTel').focus(); else renderResultado(res, false); });
   const _bs=$('bioSend'); if(_bs) _bs.addEventListener('click',()=>enviarBiometria(res.documento));
-  const _bi=$('bioTel'); if(_bi) _bi.addEventListener('keydown',(e)=>{ if(e.key==='Enter') enviarBiometria(res.documento); });
+  const _bi=$('bioTel'); if(_bi){ _bi.addEventListener('keydown',(e)=>{ if(e.key==='Enter') enviarBiometria(res.documento); }); _bi.addEventListener('input',()=>{ _bi.value=fmtTel(_bi.value); }); }
 }
 
 async function enviarBiometria(cpf){
-  const tel=($('bioTel').value||'').trim(); const msg=$('bioMsg'); msg.className='msg';
-  if(!tel){ msg.className='msg err'; msg.textContent='Informe o telefone com DDD.'; return; }
+  const tel=($('bioTel').value||'').replace(/\D/g,''); const msg=$('bioMsg'); msg.className='msg';
+  if(tel.length<10){ msg.className='msg err'; msg.textContent='Informe o telefone com DDD.'; return; }
   const btn=$('bioSend'); btn.disabled=true; btn.textContent='Enviando…';
   const r=await api('/api/cadastro/biometria',{ method:'POST', body: JSON.stringify({ documento: cpf, telefone: tel }) });
   btn.disabled=false; btn.textContent='Enviar link';
@@ -545,14 +546,19 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 // ---- relatório ----
 async function carregarRelatorio(){
   $('relCard').innerHTML='carregando…';
-  const r = await api('/api/cadastro/consultas/uso');
+  // Fonte: as PESQUISAS do cliente (o backend força o cliente_id). Cada pesquisa = uma consulta cobrável.
+  const r = await api('/api/cadastro/pesquisas');
   if(!r.ok){ $('relCard').innerHTML='Não foi possível carregar o relatório.'; return; }
   const d=r.data||{};
-  const linhas = Array.isArray(d.itens)?d.itens:(Array.isArray(d)?d:[]);
+  const linhas = Array.isArray(d)?d:(Array.isArray(d.itens)?d.itens:(Array.isArray(d.pesquisas)?d.pesquisas:[]));
+  const fmtDT=(v)=>{ if(!v) return ''; const dt=new Date(v); return isNaN(dt)?v:dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
   let html='';
-  if(d.total!=null||d.por_tipo){ html+='<div style="font-size:22px;font-weight:700">'+(d.total!=null?d.total:'—')+'</div><div style="font-size:12px;color:#8795ab;margin-bottom:12px">consultas no período</div>'; }
+  html+='<div style="font-size:22px;font-weight:700">'+linhas.length+'</div><div style="font-size:12px;color:#8795ab;margin-bottom:12px">consultas no período</div>';
   html+='<table><thead><tr><th>Data</th><th>Tipo</th><th>Documento</th><th style="text-align:right">Valor</th></tr></thead><tbody>';
-  if(linhas.length){ linhas.slice(0,50).forEach(x=>{ html+='<tr><td>'+(x.data||x.criado_em||'')+'</td><td>'+(x.tipo||'')+'</td><td>'+(x.documento||x.alvo_documento||'')+'</td><td style="text-align:right">'+(x.valor!=null?('R$ '+x.valor):'')+'</td></tr>'; }); }
+  if(linhas.length){ linhas.slice(0,100).forEach(x=>{
+    const doc=x.alvo_documento||x.documento||''; const tipo=(x.alvo_tipo||x.tipo)==='empresa'?'CNPJ':'CPF';
+    const val=(x.custo_total!=null?x.custo_total:x.valor);
+    html+='<tr><td>'+fmtDT(x.criado_em||x.data)+'</td><td>'+tipo+'</td><td>'+esc(fmtDocMask(doc))+'</td><td style="text-align:right">'+(val!=null&&val!==''?fmtMoeda(val):'—')+'</td></tr>'; }); }
   else { html+='<tr><td colspan="4" style="color:#9aa4b3">Sem consultas no período.</td></tr>'; }
   html+='</tbody></table>';
   $('relCard').innerHTML=html;
