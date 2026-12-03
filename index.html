@@ -554,13 +554,26 @@ async function carregarRelatorio(){
   const fmtDT=(v)=>{ if(!v) return ''; const dt=new Date(v); return isNaN(dt)?v:dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
   let html='';
   html+='<div style="font-size:22px;font-weight:700">'+linhas.length+'</div><div style="font-size:12px;color:#8795ab;margin-bottom:12px">consultas no período</div>';
-  html+='<table><thead><tr><th>Data</th><th>Tipo</th><th>Documento</th><th style="text-align:right">Valor</th></tr></thead><tbody>';
+  html+='<table><thead><tr><th>Data</th><th>Tipo</th><th>Nome / Razão social</th><th>Documento</th></tr></thead><tbody>';
   if(linhas.length){ linhas.slice(0,100).forEach(x=>{
-    const doc=x.alvo_documento||x.documento||''; const tipo=(x.alvo_tipo||x.tipo)==='empresa'?'CNPJ':'CPF';
-    const val=(x.custo_total!=null?x.custo_total:x.valor);
-    html+='<tr><td>'+fmtDT(x.criado_em||x.data)+'</td><td>'+tipo+'</td><td>'+esc(fmtDocMask(doc))+'</td><td style="text-align:right">'+(val!=null&&val!==''?fmtMoeda(val):'—')+'</td></tr>'; }); }
+    const doc=x.alvo_documento||x.documento||''; const tp=(x.alvo_tipo||x.tipo); const tipo=tp==='empresa'?'CNPJ':'CPF';
+    const nome=x.nome||x.cliente_nome||'—'; const id=x.id||'';
+    html+='<tr style="cursor:pointer" onclick="abrirPesquisa(\''+id+'\',\''+String(doc).replace(/\D/g,'')+'\',\''+tp+'\')"><td>'+fmtDT(x.criado_em||x.data)+'</td><td>'+tipo+'</td><td>'+esc(nome)+'</td><td>'+esc(fmtDocMask(doc))+'</td></tr>'; }); }
   else { html+='<tr><td colspan="4" style="color:#9aa4b3">Sem consultas no período.</td></tr>'; }
   html+='</tbody></table>';
   $('relCard').innerHTML=html;
+}
+// Reabre uma consulta JÁ FEITA (por id) — sem nova cobrança. Vai pra aba Consulta e renderiza o resultado.
+async function abrirPesquisa(id, doc, tp){
+  const nvC=document.querySelector('.nv[data-view="consulta"]'); if(nvC) nvC.click();
+  const t = tp==='empresa'?'empresa':'motorista';
+  const tb=document.querySelector('.tab[data-t="'+t+'"]'); if(tb) tb.click();
+  if(doc) $('doc').value=fmtDocMask(doc);
+  $('resCard').innerHTML=cenaSurf(); $('resCard').style.display='block';
+  try{ document.getElementById('viewConsulta').scrollIntoView({behavior:'smooth'}); }catch(e){}
+  if(!id){ $('consMsg').className='msg err'; $('consMsg').textContent='Consulta sem identificador.'; return; }
+  const p=await api('/api/cadastro/pesquisa/'+id);
+  if(p.ok){ renderResultado(p.data, false); }
+  else { $('consMsg').className='msg err'; $('consMsg').textContent='Não foi possível abrir a consulta.'; }
 }
 </script></body></html>
