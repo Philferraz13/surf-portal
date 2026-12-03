@@ -536,7 +536,7 @@ async function enviarBiometria(cpf){
   const tel=($('bioTel').value||'').replace(/\D/g,''); const msg=$('bioMsg'); msg.className='msg';
   if(tel.length<10){ msg.className='msg err'; msg.textContent='Informe o telefone com DDD.'; return; }
   const btn=$('bioSend'); btn.disabled=true; btn.textContent='Enviando…';
-  const r=await api('/api/cadastro/biometria',{ method:'POST', body: JSON.stringify({ documento: cpf, telefone: tel }) });
+  const r=await api('/api/cadastro/biometria',{ method:'POST', body: JSON.stringify({ cpf: String(cpf||'').replace(/\D/g,''), telefone: tel }) });
   btn.disabled=false; btn.textContent='Enviar link';
   if(!r.ok){ msg.className='msg err'; msg.textContent=(r.data&&r.data.erro)||'Falha ao enviar o link.'; return; }
   msg.className='msg ok'; msg.textContent='Link enviado por WhatsApp/SMS. O resultado da biometria aparece aqui quando a pessoa concluir.';
