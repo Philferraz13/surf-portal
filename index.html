@@ -51,6 +51,8 @@
   .soc{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f1f4f8;font-size:13px}
   .soc .pct{color:#9aa4b3;font-size:12px}
   .soc.rest{background:#fdf2f0;border-radius:8px;padding:9px 11px}
+  .minibtn{font-size:11px;font-weight:600;color:#1746D4;background:#eaf2ff;border:1px solid #cdddf7;border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .minibtn:hover{background:#dbe9ff}
   .flag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;margin-left:auto}
   .flag.r{background:#fde4e0;color:#b91c1c}.flag.g{background:#e3f3e6;color:#2f6b47}.flag.w{background:#fdecd2;color:#8a5712}
   .credito{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:12px;flex-wrap:wrap}
@@ -250,6 +252,8 @@ function fmtCNPJ(d){ d=d.slice(0,14); let o=d; if(d.length>2)o=d.slice(0,2)+'.'+
 function mascaraDoc(){ const d=$('doc').value.replace(/\D/g,''); $('doc').value = tipo==='empresa'?fmtCNPJ(d):fmtCPF(d); }
 $('doc').addEventListener('input', mascaraDoc);
 $('doc').setAttribute('inputmode','numeric');
+function fmtDocMask(d){ d=String(d||'').replace(/\D/g,''); return d.length>11?fmtCNPJ(d):fmtCPF(d); }
+function consultarDoc(doc){ const d=String(doc||'').replace(/\D/g,''); if(!d) return; const t=d.length>11?'empresa':'motorista'; const tb=document.querySelector('.tab[data-t="'+t+'"]'); if(tb) tb.click(); $('doc').value=fmtDocMask(d); try{ document.getElementById('viewConsulta').scrollIntoView({behavior:'smooth'}); }catch(e){} consultar(); }
 
 // ---- consulta ----
 $('btnConsultar').addEventListener('click', consultar);
@@ -429,7 +433,14 @@ function renderResultado(res, processando){
     }
     // 4) Quadro societário
     if(Array.isArray(e.socios)&&e.socios.length){
-      html+='<div class="sec"><div class="sect">Quadro societário</div>'+e.socios.map(s=>{const rest=!!s.negativado;return '<div class="soc'+(rest?' rest':'')+'">'+(rest?'<span style="color:#b91c1c">!</span>':'<span style="color:#16A34A">✓</span>')+'<span>'+esc(s.nome||'Sócio')+(s.percentual!=null?' <span class="pct">('+s.percentual+'%)</span>':'')+'</span><span class="flag '+(rest?'r':'g')+'">'+(rest?'com restrição':'sem restrição')+'</span></div>';}).join('')+'</div>';
+      html+='<div class="sec"><div class="sect">Quadro societário</div>'+e.socios.map(s=>{
+        const rest=!!s.negativado; const dig=s.doc?String(s.doc).replace(/\D/g,''):'';
+        return '<div class="soc'+(rest?' rest':'')+'">'
+          +(rest?'<span style="color:#b91c1c">!</span>':'<span style="color:#16A34A">✓</span>')
+          +'<div style="flex:1;min-width:0"><div>'+esc(s.nome||'Sócio')+(s.percentual!=null?' <span class="pct">('+s.percentual+'%)</span>':'')+'</div>'+(dig?'<div style="font-size:11px;color:#9aa4b3">'+esc(fmtDocMask(dig))+'</div>':'')+'</div>'
+          +(dig?'<button class="minibtn" onclick="consultarDoc(\''+dig+'\')">consultar</button>':'')
+          +'<span class="flag '+(rest?'r':'g')+'">'+(rest?'com restrição':'sem restrição')+'</span></div>';
+      }).join('')+'</div>';
     }
   }
 
