@@ -107,8 +107,9 @@
   .login input{margin-bottom:10px}
   .loglogo{text-align:center;font-weight:700;font-size:42px;letter-spacing:-1px;color:#1746D4;line-height:1}
   .logtag{text-align:center;font-size:13px;color:#8795ab;margin-top:5px;margin-bottom:24px;letter-spacing:.2px}
-  .pwrap{position:relative;margin-bottom:4px}.pwrap input{margin-bottom:0;padding-right:72px}
-  .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#1746D4;font-size:12px;font-weight:600;background:none;border:0;padding:4px 6px}
+  .pwrap{position:relative;margin-bottom:4px}.pwrap input{margin-bottom:0;padding-right:96px}
+  .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;color:#1746D4;font-size:12px;font-weight:600;background:none;border:0;padding:3px 5px;display:flex;align-items:center;gap:5px}
+  .eye .msurf{width:24px;height:20px}
   .forgot{text-align:right;margin:6px 2px 14px}.forgot a{font-size:12px;color:#1746D4;cursor:pointer}.forgot a:hover{text-decoration:underline}
   .brandbar{height:6px;background:linear-gradient(100deg,#1746D4,#22C3E6);border-radius:16px 16px 0 0;margin:-30px -30px 22px}
   .foot{font-size:11px;color:#9aa4b3;text-align:center;padding:12px;background:#F7F9FC;border-top:1px solid #eef1f6}
@@ -121,7 +122,7 @@
     <input id="email" type="email" placeholder="e-mail" autocomplete="username">
     <div class="pwrap">
       <input id="senha" type="password" placeholder="senha" autocomplete="current-password">
-      <button type="button" class="eye" id="eye">mostrar</button>
+      <button type="button" class="eye" id="eye" aria-label="mostrar senha"><svg class="msurf" viewBox="0 0 28 24"><path d="M1 20 Q7 22 13 20 Q20 17 27 21 Q22 13 14 16 Q7 18 1 20 Z" fill="#1746D4" opacity=".8"/><g class="mtrick"><ellipse cx="14" cy="17" rx="8" ry="1.7" fill="#FF9F45"/><path d="M11 16.5 L13 11 L16 12 L18 16.5" fill="none" stroke="#123a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12 L15 6" stroke="#123a78" stroke-width="2.3" stroke-linecap="round"/><path d="M15 8 L9 5 M15 8 L21 4" stroke="#123a78" stroke-width="1.9" stroke-linecap="round"/><circle cx="15.3" cy="5" r="2.7" fill="#f3c88f"/></g></svg><span id="eyetxt">mostrar</span></button>
     </div>
     <div class="forgot"><a id="btnForgot">Esqueci minha senha</a></div>
     <button class="qbtn" id="btnLogin" style="width:100%">Entrar</button>
@@ -175,6 +176,13 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let TOKEN = null, tipo = 'motorista';
 
 const $ = (id) => document.getElementById(id);
+const _SURFER = '<svg class="surfer" viewBox="0 0 86 86"><g transform="rotate(-9 43 74)"><rect x="12" y="70" width="62" height="10" rx="5" fill="#FF9F45"/><rect x="12" y="74" width="62" height="2" rx="1" fill="#fff" opacity=".8"/></g><path d="M54 71 L57 56 L46 49" fill="none" stroke="#123a78" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 71 L30 55 L43 49" fill="none" stroke="#1b58b0" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 51 L48 31" fill="none" stroke="#123a78" stroke-width="10" stroke-linecap="round"/><path d="M47 34 L30 40" fill="none" stroke="#1b58b0" stroke-width="6" stroke-linecap="round"/><path d="M48 33 L65 22" fill="none" stroke="#123a78" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="23" r="9" fill="#f3c88f"/><path d="M41 21 Q50 9 59 21 Q57 15 50 15 Q43 15 41 21 Z" fill="#4a3420"/><path d="M46 25.5 Q50 28.5 54 25.5" fill="none" stroke="#9a5a28" stroke-width="1.5" stroke-linecap="round"/><circle cx="47.5" cy="22" r="1" fill="#3a2410"/><circle cx="52.5" cy="22" r="1" fill="#3a2410"/></svg>';
+const _MINISURF = '<svg class="msurf" viewBox="0 0 28 24"><path d="M1 20 Q7 22 13 20 Q20 17 27 21 Q22 13 14 16 Q7 18 1 20 Z" fill="#1746D4" opacity=".8"/><g class="mtrick"><ellipse cx="14" cy="17" rx="8" ry="1.7" fill="#FF9F45"/><path d="M11 16.5 L13 11 L16 12 L18 16.5" fill="none" stroke="#123a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 12 L15 6" stroke="#123a78" stroke-width="2.3" stroke-linecap="round"/><path d="M15 8 L9 5 M15 8 L21 4" stroke="#123a78" stroke-width="1.9" stroke-linecap="round"/><circle cx="15.3" cy="5" r="2.7" fill="#f3c88f"/></g></svg>';
+function cenaSurf(){ return '<div class="surfscene"><div class="ocean"><div class="sun"></div><div class="cloud"></div>'
+  +'<svg class="wv wv2" viewBox="0 0 400 72" preserveAspectRatio="none"><path d="M0 40 Q50 12 100 34 T200 34 T300 30 T400 38 V72 H0 Z" fill="#2f6fe0" opacity=".55"/></svg>'
+  +'<svg class="wv wv1" viewBox="0 0 400 72" preserveAspectRatio="none"><path d="M0 48 Q50 22 100 44 T200 42 T300 40 T400 46 V72 H0 Z" fill="#1746D4"/></svg>'
+  +'<span class="foam fa"></span><span class="foam fb"></span><span class="foam fc"></span>'+_SURFER
+  +'</div><div class="aguardtxt"><b>Reunindo os dados das fontes…</b><p>Pegando a onda da identidade, crédito e judicial <span class="dots"><span></span><span></span><span></span></span></p></div></div>'; }
 async function api(path, opts){ opts = Object.assign({}, opts||{}); opts.headers = Object.assign({'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json'}, opts.headers||{});
   const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 45000); opts.signal = ctrl.signal;
   try{ const r = await fetch(API+path, opts); let j=null; try{ j=await r.json(); }catch{}; return { ok:r.ok, status:r.status, data:j }; }
@@ -185,7 +193,7 @@ async function api(path, opts){ opts = Object.assign({}, opts||{}); opts.headers
 $('btnLogin').addEventListener('click', entrar);
 $('senha').addEventListener('keydown', (e)=>{ if(e.key==='Enter') entrar(); });
 // mostrar/ocultar senha
-$('eye').addEventListener('click', ()=>{ const s=$('senha'); const mostrar = s.type==='password'; s.type = mostrar?'text':'password'; $('eye').textContent = mostrar?'ocultar':'mostrar'; s.focus(); });
+$('eye').addEventListener('click', ()=>{ const s=$('senha'); const mostrar = s.type==='password'; s.type = mostrar?'text':'password'; $('eyetxt').textContent = mostrar?'ocultar':'mostrar'; s.focus(); });
 // recuperação de senha
 $('btnForgot').addEventListener('click', async ()=>{
   const email=$('email').value.trim();
@@ -247,18 +255,26 @@ async function consultar(){
     const r = await api('/api/cadastro/consulta', { method:'POST', body: JSON.stringify({ tipo, documento: doc }) });
     if(!r.ok){ throw new Error((r.data&&r.data.erro)||('Erro '+r.status)); }
     let res = r.data;
-    // ampulheta imediata enquanto as fontes respondem
-    $('resCard').innerHTML='<div class="aguard"><span class="amp">⏳</span><div class="aguardtxt"><b>Reunindo os dados das fontes…</b><p>Consultando identidade, crédito e judicial.</p></div></div>'; $('resCard').style.display='block';
-    // poll: aguarda CONCLUIR e o bloco esperado aparecer. Empresa (cnpj_rf) e crédito são assíncronos —
-    // esperar só "pendente" fazia a tela renderizar vazia antes dos dados chegarem. (2026-12-01)
+    $('resCard').innerHTML=cenaSurf(); $('resCard').style.display='block';
+    // poll: aguarda o bloco esperado aparecer. Fontes de empresa/crédito são assíncronas e às vezes lentas.
     const falta=(x)=> !x || x.situacao==='pendente' || x.status==='pendente' || (tipo==='empresa' && !x.empresa) || (tipo!=='empresa' && !x.pessoa);
+    const pid = res && res.pesquisa_id;
     let tentativas=0;
-    while(res && res.pesquisa_id && falta(res) && tentativas<28){
+    while(res && pid && falta(res) && tentativas<40){
       await new Promise(s=>setTimeout(s,2000)); tentativas++;
-      const p = await api('/api/cadastro/pesquisa/'+res.pesquisa_id);
+      const p = await api('/api/cadastro/pesquisa/'+pid);
       if(p.ok) res=p.data;
     }
     renderResultado(res, falta(res));
+    // RE-TENTATIVA EM BACKGROUND: se ainda falta, segue checando e atualiza o card quando o dado chegar —
+    // nunca deixa preso na ampulheta/surfista mesmo quando a fonte demora. (2026-12-03)
+    if(pid && falta(res)){
+      let bg=0; const timer=setInterval(async ()=>{ bg++;
+        const p = await api('/api/cadastro/pesquisa/'+pid);
+        if(p.ok){ res=p.data; renderResultado(res, falta(res)); }
+        if(!falta(res) || bg>40) clearInterval(timer);
+      }, 3000);
+    }
   }catch(e){ $('consMsg').className='msg err'; $('consMsg').textContent=String(e.message||e); }
   $('btnConsultar').disabled=false; $('btnConsultar').textContent='Consultar';
 }
@@ -283,11 +299,11 @@ function renderResultado(res, processando){
   const pe = res.pessoa || null;
   // Ainda sem nenhum dado útil → card de ampulheta (aguardando as fontes), em vez de card vazio.
   if(!pe && !res.empresa && !res.detalhe){
-    $('resCard').innerHTML = '<div class="aguard"><span class="amp">⏳</span><div class="aguardtxt"><b>Reunindo os dados das fontes…</b><p>'+(processando?'Estamos consultando identidade, crédito e judicial. Isso leva alguns segundos — o resultado aparece aqui assim que chegar.':'Clique em Consultar novamente em instantes para ver o resultado completo.')+'</p></div></div>';
+    $('resCard').innerHTML = cenaSurf();
     $('resCard').style.display='block'; return;
   }
   const nome = (pe && pe.nome) || res.nome || null;
-  let html = (processando?'<div class="aguardbanner"><span class="amp">⏳</span>Reunindo mais dados das fontes — atualize em instantes para o resultado completo.</div>':'')
+  let html = (processando?'<div class="aguardbanner">'+_MINISURF+'Reunindo mais dados das fontes — chegando mais em instantes.</div>':'')
     + '<div class="rtitle">'+esc(nome||'Consulta')+'</div><div class="rsub">Dados organizados</div>';
   // Identidade
   const docLabel = res.tipo==='empresa'?'CNPJ':'CPF';
